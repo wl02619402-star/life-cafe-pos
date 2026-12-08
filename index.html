@@ -356,6 +356,9 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .done{text-align:center;padding:4px 0 0}
 .done .ok{width:56px;height:56px;border-radius:50%;background:var(--esp);color:var(--crema);display:grid;place-items:center;margin:0 auto 12px}
 .done .no{font-size:14px;color:var(--ink2)}
+.done-msg{font-size:14px;color:var(--ink2);margin:16px 0 0}
+.done-msg.ok{color:var(--cash)}
+.done .skip{margin-top:12px;height:44px;padding:0 12px;font-size:14px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
 .done-tag{font-size:16px;color:var(--ink2);margin-bottom:4px}.done-tag b{font-size:28px;font-weight:600;color:var(--ink);margin:0 2px}
 .done .no b{font-weight:600;color:var(--ink)}
 .done .amt{font-size:40px;font-weight:600;margin:4px 0}
@@ -962,9 +965,22 @@ const ACT = {
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   },
   importData: () => $('#importFile').click(),
-  pvBt: async () => { try { await btConnect(); paintChip(); const cv = ui.pvCanvas; closeModal(); await sendCanvas(cv); } catch (e) { btErr(e); } },
-  pvSys: () => { sysPrint(ui.pvCanvas); },
-  nextOrder: () => closeModal()
+  pvBt: async () => { const cv = ui.pvCanvas; try { await btConnect(); paintChip(); await sendCanvas(cv); } catch (e) { btErr(e); if (ui.done && !$('.pv')) showPreview(cv); } },
+  pvSys: () => { sysPrint(ui.pvCanvas); markPrinted(); },
+  nextOrder: () => { ui.done = null; ui.modalLock = false; closeModal(); },
+  donePrint: async () => {
+    const d = ui.done; if (!d || d.busy) return;
+    if (!d.printed) { d.busy = true; openModal(doneHTML()); }
+    await printOrder(db.orders.find(o => o.id === d.id));
+    if (ui.done && ui.done.busy && $('.done')) { ui.done.busy = false; openModal(doneHTML()); }
+  },
+  doneSkip: async () => {
+    const ok = await askConfirm('不印明細，直接接下一單？', '出餐的人會看不到這張單。只有印表機壞掉、沒紙或沒電時才這樣做。', '不印，接下一單', true);
+    if (!ui.done) return;
+    if (ok) { ui.done.printed = 'skip'; ACT.nextOrder(); toast('這張沒有印明細，請口頭告訴出餐的人'); }
+    else openModal(doneHTML());
+  },
+  pvClose: () => { if (ui.done) { ui.done.busy = false; openModal(doneHTML()); } else closeModal(); }
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
@@ -1043,17 +1059,28 @@ function checkout() {
   if (wasEdit) { ui.tab = 'orders'; ui.ordDate = o.date; }
   render();
   const chg = pay === 'cash' && tendered >= total ? tendered - total : null;
-  openModal(`<div class="done"><div class="ok">${ic('check', 28, 2.25)}</div>
-    ${o.tag ? `<div class="done-tag">號碼牌 <b>${esc(o.tag)}</b> 號</div>` : ''}
-    <div class="no"><b>#${o.no}</b> · ${DINE[o.dine]} · ${PAY[o.pay].label}${o.pay === 'nf' ? ' ' + o.people + ' 人' : ''}${wasEdit ? ' · 已修改' : ''}</div>
-    <div class="amt money">${money(total)}</div>
-    ${chg !== null ? `<div class="chg">找零<b class="money">${money(chg)}</b></div>` : ''}
-    <div class="mfoot"><button class="btn ghost" data-act="printOrder" data-id="${o.id}">列印明細</button><button class="btn" data-act="nextOrder">${wasEdit ? '好' : '下一單'}</button></div></div>`);
+  // 防呆：一定要先印明細（出餐的人要看），印完才會出現「下一單」
+  ui.done = { id: o.id, wasEdit, chg, printed: false, busy: false }; ui.modalLock = true;
+  openModal(doneHTML());
   if (!wasEdit && db.settings.autoPrint && BT.ch) printOrder(o, { drawer: db.settings.drawer && pay === 'cash' });
   else if (!wasEdit && db.settings.drawer && pay === 'cash' && BT.ch) btSend(new Uint8Array([0x1b, 0x40, 0x1b, 0x70, 0, 25, 250])).catch(() => {});
 }
 
 /* ======================= Modal / Toast ======================= */
+function doneHTML() {
+  const d = ui.done, o = d && db.orders.find(x => x.id === d.id); if (!o) return '';
+  return `<div class="done"><div class="ok">${ic('check', 28, 2.25)}</div>
+    ${o.tag ? `<div class="done-tag">號碼牌 <b>${esc(o.tag)}</b> 號</div>` : ''}
+    <div class="no"><b>#${o.no}</b> · ${DINE[o.dine]} · ${PAY[o.pay].label}${o.pay === 'nf' ? ' ' + o.people + ' 人' : ''}${d.wasEdit ? ' · 已修改' : ''}</div>
+    <div class="amt money">${money(o.total)}</div>
+    ${d.chg !== null ? `<div class="chg">找零<b class="money">${money(d.chg)}</b></div>` : ''}
+    ${d.printed ? `<p class="done-msg ok">${d.printed === 'skip' ? '這張沒有印明細' : '明細已送出列印'}</p>
+      <div class="mfoot"><button class="btn ghost" data-act="donePrint">再印一張</button><button class="btn" data-act="nextOrder">${d.wasEdit ? '好' : '下一單'}</button></div>`
+    : `<p class="done-msg">${d.wasEdit ? '這張單改過了，' : ''}先印明細給出餐的人，印完才能接下一單</p>
+      <div class="mfoot"><button class="btn" data-act="donePrint" ${d.busy ? 'disabled' : ''}>${d.busy ? '列印中…' : '列印明細'}</button></div>
+      <button class="skip" data-act="doneSkip">印表機不能用？</button>`}</div>`;
+}
+function markPrinted() { if (ui.done && !ui.done.printed) { ui.done.printed = true; ui.done.busy = false; openModal(doneHTML()); } }
 function openModal(html) { $('#modal').innerHTML = html; $('#modalBg').classList.add('open'); }
 function closeModal() { $('#modalBg').classList.remove('open'); $('#modal').innerHTML = ''; ui.edit = null; }
 function askConfirm(title, body, ok, danger) {
@@ -1211,8 +1238,8 @@ function btErr(e) {
 }
 async function sendCanvas(cv, opt) {
   toast('列印中…');
-  try { await btSend(escpos(cv, opt)); toast('已送出列印'); }
-  catch (e) { BT.ch = null; paintChip(); toast('列印失敗，改用預覽'); showPreview(cv); }
+  try { await btSend(escpos(cv, opt)); toast('已送出列印'); markPrinted(); return true; }
+  catch (e) { BT.ch = null; paintChip(); toast('列印失敗，改用預覽'); showPreview(cv); return false; }
 }
 function showPreview(cv) {
   ui.pvCanvas = cv;
@@ -1220,7 +1247,7 @@ function showPreview(cv) {
   openModal(`<h3>列印預覽</h3><p class="muted" style="font-size:14px">${bt ? '還沒連上印表機。連上後，之後會直接印出來。' : '這個瀏覽器不能直接連藍牙印表機（iPhone 的 Safari 不支援）。可以先用系統列印，或看「印表機」設定的說明。'}</p>
     <div class="pv"><img src="${cv.toDataURL()}" alt="明細預覽"></div>
     <div class="mfoot">${bt ? `<button class="btn" data-act="pvBt">連接印表機並列印</button>` : ''}<button class="btn ghost" data-act="pvSys">系統列印</button></div>
-    <div class="mfoot" style="margin-top:8px"><button class="btn ghost" data-act="closeModal">關閉</button></div>`);
+    <div class="mfoot" style="margin-top:8px"><button class="btn ghost" data-act="pvClose">${ui.done && !ui.done.printed ? '返回' : '關閉'}</button></div>`);
 }
 function sysPrint(cv) {
   $('#printArea').innerHTML = `<img src="${cv.toDataURL()}">`;
@@ -1247,7 +1274,7 @@ function printOrder(o, opt) {
   if (o.pay === 'cash' && o.tendered && o.tendered >= o.total) rows.push({ t: 'lr', l: '收現', r: money(o.tendered) }, { t: 'lr', l: '找零', r: money(o.tendered - o.total) });
   if (o.editedAt) rows.push({ t: 'text', s: '（此單已修改 ' + dt(o.editedAt).slice(11) + '）', z: 18 });
   if (db.settings.footer) rows.push({ t: 'gap', h: 8 }, { t: 'center', s: db.settings.footer, z: 20 });
-  printSlip(rows, opt);
+  return printSlip(rows, opt);
 }
 function printClosing() {
   const c = ui.cl, { abc, diff } = clCalc(), d = c.date;
