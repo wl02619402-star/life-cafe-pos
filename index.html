@@ -84,7 +84,7 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .grp::after{content:"";flex:1;height:1px;background:var(--line2);align-self:center}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:12px}
 .tile{position:relative;text-align:left;background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);border-radius:12px;
-  padding:12px;min-height:112px;display:flex;flex-direction:column;gap:4px}
+  padding:12px;min-height:96px;display:flex;flex-direction:column;gap:4px}
 .tile:hover{box-shadow:inset 0 0 0 1px rgba(31,27,22,.28)}
 .tile:active{transform:scale(.97)}
 .tile.has{box-shadow:inset 0 0 0 2px var(--esp)}
@@ -550,10 +550,9 @@ function render() {
 
 /* ----- 點餐 ----- */
 function tile(i) {
-  const q = cartQty(i.id), av = avail(i), out = i.track && av <= 0, low = i.track && av > 0 && av <= 3, heat = heatOnly(i);
+  const q = cartQty(i.id), av = avail(i), out = i.track && av <= 0, low = i.track && av > 0 && av <= 3;
   return `<button class="tile ${q ? 'has' : ''} ${out ? 'out' : ''}" data-act="add" data-id="${i.id}" ${out ? 'aria-disabled="true"' : ''}>
     <span class="t-name">${esc(i.name)}</span>
-    ${heat ? `<span class="t-heat">${esc(heat)}</span>` : ''}
     ${i.paper ? `<span class="t-paper">烘焙紙・${esc(i.paper)}</span>` : ''}
     <span class="t-foot"><span class="t-price money">${i.price ? money(i.price) : '<small>未定價</small>'}</span>${i.track ? `<span class="t-stock ${low ? 'low' : ''}">${out ? '' : '剩 ' + av}</span>` : ''}</span>
     ${q ? `<span class="t-qty">${q}</span>` : ''}${out ? '<span class="stamp">售完</span>' : ''}
@@ -588,9 +587,9 @@ function ticketHTML() {
   const total = cartTotal(), n = cartCount();
   const ed = ui.editing && db.orders.find(o => o.id === ui.editing);
   const lines = ui.cart.length ? ui.cart.map((l, idx) => {
-    const it = itemById(l.itemId), heat = it ? heatText(it) : '';
+    
     return `<div class="ln">
-      <div class="ln-main"><b>${esc(l.name)}</b>${heat ? `<small>${esc(heat)}</small>` : ''}</div>
+      <div class="ln-main"><b>${esc(l.name)}</b></div>
       <div class="ln-amt money">${money(l.price * l.qty)}</div>
       <div class="ln-ctl">
         <div class="step"><button data-act="dec" data-i="${idx}" aria-label="減少">${ic('minus', 18, 2)}</button><span class="num">${l.qty}</span><button data-act="inc" data-i="${idx}" aria-label="增加">${ic('plus', 18, 2)}</button></div>
@@ -703,10 +702,6 @@ function itemModal() {
       <label class="sw"><input type="checkbox" data-etrack ${e.track ? 'checked' : ''}><span></span></label></div>
     <label class="lbl">烘焙紙</label>
     <div class="seg">${[['', '不用'], ['鹹', '鹹'], ['甜', '甜']].map(([v, t]) => `<button class="${e.paper === v ? 'on' : ''}" data-act="ePaper" data-v="${v}">${t}</button>`).join('')}</div>
-    <div class="two">
-      <div><label class="lbl" style="margin-top:12px">微波</label><input class="txt" data-e="micro" value="${esc(e.micro)}" size="1" placeholder="例如：1分30秒"></div>
-      <div><label class="lbl" style="margin-top:12px">烤箱</label><input class="txt" data-e="oven" value="${esc(e.oven)}" size="1" placeholder="例如：2分"></div>
-    </div>
     <div class="mfoot">
       ${isNew ? '' : `<button class="btn ghost" style="flex:0 0 auto;color:var(--red)" data-act="itemDel">${ic('trash', 18)}</button>`}
       <button class="btn ghost" data-act="closeModal">取消</button>
