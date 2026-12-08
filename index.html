@@ -142,6 +142,12 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .fld-l{font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:8px}
 .fld-l .need{color:var(--red)}
 .seg2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dine-row{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px}
+.tagin{display:flex;align-items:center;gap:4px;height:48px;padding:0 12px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);cursor:text}
+.tagin input{flex:1;width:100%;border:0;outline:none;background:none;padding:0;font-size:20px;font-weight:600;text-align:center}
+.tagin input::placeholder{color:var(--mute);font-weight:400}
+.tagin span{font-size:14px;color:var(--mute)}
+.tagin:focus-within,.tagin.on{box-shadow:inset 0 0 0 1.5px var(--esp)}
 .seg2 button,.payb{height:48px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);font-weight:500;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
 .seg2 button:hover,.payb:hover{box-shadow:inset 0 0 0 1px rgba(31,27,22,.3)}
 .seg2 button.on{background:var(--esp);color:#fff;box-shadow:none}
@@ -222,6 +228,7 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .oc{background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);border-radius:10px;padding:16px 16px 8px;display:flex;flex-direction:column;gap:8px}
 .oc-top{display:flex;align-items:center;gap:8px}
 .oc-no{font-size:16px;font-weight:600}
+.oc-tag{font-size:14px;font-weight:600;line-height:24px;padding:0 8px;border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--ink)}
 .oc-time{font-size:12px;color:var(--mute)}
 .oc-amt{margin-left:auto;font-size:18px;font-weight:600}
 .tag{font-size:13px;font-weight:500;line-height:20px;color:var(--ink2);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
@@ -349,6 +356,7 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .done{text-align:center;padding:4px 0 0}
 .done .ok{width:56px;height:56px;border-radius:50%;background:var(--esp);color:var(--crema);display:grid;place-items:center;margin:0 auto 12px}
 .done .no{font-size:14px;color:var(--ink2)}
+.done-tag{font-size:16px;color:var(--ink2);margin-bottom:4px}.done-tag b{font-size:28px;font-weight:600;color:var(--ink);margin:0 2px}
 .done .no b{font-weight:600;color:var(--ink)}
 .done .amt{font-size:40px;font-weight:600;margin:4px 0}
 .done .chg{display:inline-flex;align-items:baseline;gap:8px;margin-top:8px;background:#E6F1E9;color:var(--cash);border-radius:12px;padding:8px 16px;font-weight:500;font-size:15px}
@@ -486,7 +494,7 @@ saveLocal();
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 
 const ui = {
-  tab: 'order', cart: [], pay: 'cash', dine: null, cat: 0, people: 1, tendered: 0, editing: null, sheet: false,
+  tab: 'order', cart: [], pay: 'cash', dine: null, tag: '', cat: 0, people: 1, tendered: 0, editing: null, sheet: false,
   ordDate: defaultDay(), clDate: defaultDay(), month: defaultDay().slice(0, 7), cl: null, edit: null
 };
 
@@ -653,8 +661,12 @@ function ticketHTML() {
       <div class="tk-total"><span>合計</span><b class="money">${money(total)}</b></div>
     </div>
     <div class="tk-foot">
-      <div class="fld"><div class="fld-l">內用還是外帶${ui.cart.length && !ui.dine ? '<span class="need">必選</span>' : ''}</div>
-        <div class="seg2">${Object.entries(DINE).map(([k, t]) => `<button class="${ui.dine === k ? 'on' : ''}" data-act="dine" data-v="${k}">${t}</button>`).join('')}</div></div>
+      <div class="dine-row">
+        <div class="fld"><div class="fld-l">內用還是外帶${ui.cart.length && !ui.dine ? '<span class="need">必選</span>' : ''}</div>
+          <div class="seg2">${Object.entries(DINE).map(([k, t]) => `<button class="${ui.dine === k ? 'on' : ''}" data-act="dine" data-v="${k}">${t}</button>`).join('')}</div></div>
+        <div class="fld"><label class="fld-l" for="tagIn">號碼牌</label>
+          <label class="tagin ${ui.tag ? 'on' : ''}"><input id="tagIn" data-tag value="${esc(ui.tag)}" inputmode="numeric" maxlength="4" enterkeyhint="done" placeholder="—" size="1" autocomplete="off"><span>號</span></label></div>
+      </div>
       <div class="fld"><div class="fld-l">付款方式</div>
         <div class="pay3">${Object.entries(PAY).map(([k, p]) => `<button class="payb ${k} ${ui.pay === k ? 'on' : ''}" data-act="pay" data-pay="${k}"><i></i>${p.label}</button>`).join('')}</div></div>
       ${payExtra}
@@ -673,7 +685,7 @@ function dateNav(prefix, d) {
 function viewOrders() {
   const d = ui.ordDate, os = dayOrders(d).slice().reverse(), st = dayStats(d);
   const cards = os.map(o => `<div class="oc ${o.voided ? 'void' : ''}">
-    <div class="oc-top"><span class="oc-no">#${o.no}</span><span class="oc-time">${hm(o.time)}</span>
+    <div class="oc-top"><span class="oc-no">#${o.no}</span>${o.tag ? `<span class="oc-tag">${esc(o.tag)} 號</span>` : ''}<span class="oc-time">${hm(o.time)}</span>
       <span class="sp" style="flex:1"></span>${o.dine ? `<span class="tag dine">${DINE[o.dine]}</span>` : ''}<span class="tag ${o.pay}">${PAY[o.pay].label}${o.pay === 'nf' ? ' ' + o.people + '人' : ''}</span>
       ${o.voided ? '<span class="voidtag">已作廢</span>' : ''}
       </div>
@@ -889,13 +901,13 @@ const ACT = {
   tender: d => { ui.tendered = +d.v; render(); },
   openSheet: () => { ui.sheet = true; render(); },
   closeSheet: () => { ui.sheet = false; render(); },
-  cancelEdit: () => { ui.editing = null; ui.cart = []; ui.pay = 'cash'; ui.dine = null; ui.people = 1; ui.tab = 'orders'; render(); },
+  cancelEdit: () => { ui.editing = null; ui.cart = []; ui.pay = 'cash'; ui.dine = null; ui.tag = ''; ui.people = 1; ui.tab = 'orders'; render(); },
   checkout: () => checkout(),
   closeModal: () => closeModal(),
   printOrder: d => printOrder(db.orders.find(o => o.id === d.id)),
   editOrder: d => {
     const o = db.orders.find(o => o.id === d.id); if (!o) return;
-    ui.editing = o.id; ui.cart = o.lines.map(l => ({ ...l })); ui.pay = o.pay; ui.dine = o.dine || null; ui.people = o.people || 1; ui.tendered = 0;
+    ui.editing = o.id; ui.cart = o.lines.map(l => ({ ...l })); ui.pay = o.pay; ui.dine = o.dine || null; ui.tag = o.tag || ''; ui.people = o.people || 1; ui.tendered = 0;
     ui.tab = 'order'; ui.sheet = matchMedia('(max-width:699px)').matches; render();
   },
   voidOrder: async d => {
@@ -978,6 +990,7 @@ document.addEventListener('input', e => {
     t.parentElement.classList.toggle('on', ui.tendered > 0);
     document.querySelectorAll('.tend button').forEach(b => b.classList.toggle('on', +b.dataset.v === ui.tendered));
   }
+  if (t.dataset.tag !== undefined) { ui.tag = t.value.trim(); t.parentElement.classList.toggle('on', !!ui.tag); }
   if (t.dataset.e !== undefined && ui.edit) ui.edit[t.dataset.e] = t.value;
   if (t.dataset.set !== undefined) { db.settings[t.dataset.set] = t.value; save(); }
 });
@@ -987,7 +1000,7 @@ document.addEventListener('change', e => {
   if (t.dataset.active) { const i = itemById(t.dataset.active); i.active = t.checked; save(); render(); }
   if (t.dataset.etrack !== undefined) { ui.edit.track = t.checked; openModal(itemModal()); }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-stock],[data-tender]')) e.target.blur(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-stock],[data-tender],[data-tag]')) e.target.blur(); });
 $('#modalBg').addEventListener('click', e => { if (e.target.id === 'modalBg' && !ui.modalLock) closeModal(); });
 $('#importFile').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -1017,20 +1030,21 @@ function checkout() {
     stockApply(o.lines, +1); stockApply(lines, -1);
     // 修改後的收現：這次有輸入就用新的；沒輸入時，原本收的錢還夠才保留，不然不印找零
     const tendered = ui.pay !== 'cash' ? null : ui.tendered >= total ? ui.tendered : o.tendered >= total ? o.tendered : null;
-    Object.assign(o, { lines, total, pay: ui.pay, dine: ui.dine, people: ui.pay === 'nf' ? ui.people : 0, tendered, editedAt: new Date().toISOString() });
+    Object.assign(o, { lines, total, pay: ui.pay, dine: ui.dine, tag: ui.tag || null, people: ui.pay === 'nf' ? ui.people : 0, tendered, editedAt: new Date().toISOString() });
   } else {
     const d = today();
-    o = { id: uid(), no: nextNo(d), date: d, time: new Date().toISOString(), lines, total, pay: ui.pay, dine: ui.dine, people: ui.pay === 'nf' ? ui.people : 0,
+    o = { id: uid(), no: nextNo(d), date: d, time: new Date().toISOString(), lines, total, pay: ui.pay, dine: ui.dine, tag: ui.tag || null, people: ui.pay === 'nf' ? ui.people : 0,
       tendered: ui.pay === 'cash' && ui.tendered >= total ? ui.tendered : null, voided: false };
     db.orders.push(o); stockApply(lines, -1);
   }
   save();
   const wasEdit = !!ui.editing, tendered = ui.tendered, pay = ui.pay;
-  ui.cart = []; ui.editing = null; ui.pay = 'cash'; ui.dine = null; ui.people = 1; ui.tendered = 0; ui.sheet = false;
+  ui.cart = []; ui.editing = null; ui.pay = 'cash'; ui.dine = null; ui.tag = ''; ui.people = 1; ui.tendered = 0; ui.sheet = false;
   if (wasEdit) { ui.tab = 'orders'; ui.ordDate = o.date; }
   render();
   const chg = pay === 'cash' && tendered >= total ? tendered - total : null;
   openModal(`<div class="done"><div class="ok">${ic('check', 28, 2.25)}</div>
+    ${o.tag ? `<div class="done-tag">號碼牌 <b>${esc(o.tag)}</b> 號</div>` : ''}
     <div class="no"><b>#${o.no}</b> · ${DINE[o.dine]} · ${PAY[o.pay].label}${o.pay === 'nf' ? ' ' + o.people + ' 人' : ''}${wasEdit ? ' · 已修改' : ''}</div>
     <div class="amt money">${money(total)}</div>
     ${chg !== null ? `<div class="chg">找零<b class="money">${money(chg)}</b></div>` : ''}
@@ -1225,7 +1239,7 @@ const dt = iso => { const d = new Date(iso); return `${d.getFullYear()}/${pad(d.
 function printOrder(o, opt) {
   if (!o) return;
   const rows = [{ t: 'title', s: 'LIFE CAFÉ' }, { t: 'center', s: dt(o.time), z: 20 }, { t: 'gap', h: 4 },
-    ...(o.dine ? [{ t: 'center', s: DINE[o.dine], z: 30, b: true }] : []),
+    ...(o.dine || o.tag ? [{ t: 'center', s: [o.dine ? DINE[o.dine] : '', o.tag ? o.tag + ' 號' : ''].filter(Boolean).join('　'), z: o.tag ? 38 : 30, b: true }] : []),
     { t: 'lr', l: '訂單 #' + o.no, r: PAY[o.pay].label + (o.pay === 'nf' ? ' ' + o.people + '人' : ''), b: true }, { t: 'hr' }];
   // 給出餐的人看：品項 ×數量，後面每一份一個小格子，出一份勾一格
   o.lines.forEach(l => rows.push({ t: 'item', l: l.name, q: l.qty, r: money(l.price * l.qty) }));
@@ -1308,8 +1322,8 @@ const itemRow = (i, k) => ({ id: i.id, grp: i.group, name: i.name, price: toInt(
   paper: i.paper || '', micro: i.micro || '', oven: i.oven || '', sort: k, deleted: !!i.deleted });
 const itemFrom = r => ({ id: r.id, group: r.grp, name: r.name, price: r.price, stock: r.stock, track: r.track, active: r.active, paper: r.paper, micro: r.micro, oven: r.oven, deleted: r.deleted });
 const orderRow = o => ({ id: o.id, no: o.no, date: o.date, time: o.time, pay: o.pay, people: o.people || 0, total: o.total, tendered: o.tendered ?? null,
-  voided: !!o.voided, edited_at: o.editedAt || null, lines: o.lines, dine: o.dine || null });
-const orderFrom = r => ({ id: r.id, no: r.no, date: r.date, time: r.time, pay: r.pay, people: r.people, total: r.total, tendered: r.tendered, voided: r.voided, editedAt: r.edited_at || undefined, lines: r.lines, dine: r.dine || undefined });
+  voided: !!o.voided, edited_at: o.editedAt || null, lines: o.lines, dine: o.dine || null, tag: o.tag || null });
+const orderFrom = r => ({ id: r.id, no: r.no, date: r.date, time: r.time, pay: r.pay, people: r.people, total: r.total, tendered: r.tendered, voided: r.voided, editedAt: r.edited_at || undefined, lines: r.lines, dine: r.dine || undefined, tag: r.tag || undefined });
 const closingRow = c => ({ date: c.date, cash: c.cash === '' || c.cash == null ? null : toInt(c.cash), pastor: toInt(c.pastor), nf_people: toInt(c.nfPeople), nf_amount: toInt(c.nfAmount),
   system: toInt(c.system), cashier: c.cashier || '', checker: c.checker || '', note: c.note || '', saved_at: c.savedAt || null, manual: !!c.manual });
 const closingFrom = r => ({ date: r.date, cash: r.cash, pastor: r.pastor, nfPeople: r.nf_people, nfAmount: r.nf_amount, system: r.system, cashier: r.cashier, checker: r.checker, note: r.note, savedAt: r.saved_at, manual: r.manual });
