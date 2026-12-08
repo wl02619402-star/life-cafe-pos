@@ -83,6 +83,13 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .grp{display:flex;align-items:baseline;gap:8px;margin:24px 0 12px;scroll-margin-top:120px}
 .grp b{font-size:16px;font-weight:600;color:var(--ink)}
 .grp span{font-size:12px;color:var(--mute)}
+.fold-h{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin:16px 0 8px;padding:0 8px;text-align:left;border-radius:8px}
+.fold-h:hover{background:var(--raised)}
+.fold-h svg{color:var(--mute);transition:transform .2s var(--ease)}
+.fold-h.shut svg{transform:rotate(-90deg)}
+.fold-h b{font-size:16px;font-weight:600}
+.fold-sum{margin-left:auto;font-size:13px;color:var(--mute)}
+.fold-sum em{font-style:normal;color:var(--red);font-weight:600}
 .grp::after{content:"";flex:1;height:1px;background:var(--line2);align-self:center}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:12px}
 .tile{position:relative;text-align:left;background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);border-radius:10px;
@@ -382,6 +389,54 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .toast.act{pointer-events:auto;display:flex;align-items:center;gap:16px;padding:8px 8px 8px 20px}
 .toast .undo{height:40px;padding:0 16px;border-radius:8px;background:rgba(255,255,255,.12);color:var(--crema);font-weight:600}
+/* 分析 */
+.st-sum{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0 0 16px;font-size:13px;color:var(--ink2);align-items:baseline}
+.st-sum b{font-size:20px;font-weight:600;color:var(--ink);margin-left:6px}
+.st-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+@media (max-width:900px){.st-grid{grid-template-columns:minmax(0,1fr)}}
+.card-h{display:flex;align-items:flex-start;gap:12px;margin-bottom:8px}
+.card-h h2{margin:0 0 4px}
+.card-h .btn{margin-left:auto}
+.sub-h{font-size:13px;color:var(--mute);margin:0 0 12px;line-height:1.6}
+.adv{display:grid;grid-template-columns:minmax(0,1.2fr) 96px minmax(0,1fr) minmax(0,1.2fr) 80px 176px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.adv:last-child{border-bottom:0}
+.adv.h{font-size:12px;color:var(--mute);padding:4px 0 8px;border-bottom:1px solid var(--line2)}
+.adv b{font-size:15px;font-weight:600}
+.adv .r{text-align:right}
+.adv small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.adv .narrow{display:none}
+.adv-go{display:flex;align-items:baseline;gap:8px;justify-content:flex-end}
+.act{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;white-space:nowrap}
+.act::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);align-self:center}
+.act.more{--c:var(--red)} .act.bit{--c:var(--nf)} .act.keep{--c:var(--cash)} .act.less{--c:#8C8177} .act.none{--c:#C9BFB2;color:var(--mute);font-weight:500}
+.act-n{font-size:20px;font-weight:600;min-width:56px;text-align:right;white-space:nowrap}
+.adv .act-n small{display:inline;margin-top:0;font-size:13px;font-weight:400;color:var(--mute);margin-left:2px}
+@media (max-width:760px){.adv{grid-template-columns:minmax(0,1fr) auto}.adv .wide{display:none}.adv .narrow{display:block}.adv.h{display:none}}
+.rk{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:6px 10px;align-items:baseline;padding:8px 0}
+.rk i{font-style:normal;color:var(--mute);font-size:13px;text-align:right}
+.rk b{font-size:15px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-v{font-size:15px;font-weight:600;white-space:nowrap}
+.rk-v small{font-size:12px;font-weight:400;color:var(--mute)}
+.tr{font-size:12px;font-weight:500;color:var(--mute);margin-left:8px}
+.tr.up{color:var(--cash)} .tr.dn{color:var(--red)}
+.bar{grid-column:2/-1;height:6px;border-radius:3px;background:var(--raised);overflow:hidden}
+.bar span{display:block;height:100%;border-radius:3px;background:#B3A593}
+.rk.lead .bar span,.pk.lead .bar span{background:var(--esp)}
+.pk.lead .pk-t,.pk.lead .pk-v{color:var(--ink);font-weight:600}
+.wk{display:flex;align-items:flex-end;gap:6px;height:200px;padding-top:8px;border-bottom:1px solid var(--line2)}
+.wk-c{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.wk-v{font-size:11px;color:var(--mute);margin-bottom:4px;white-space:nowrap}
+.wk-b{width:100%;max-width:44px;background:#CFC4B5;border-radius:4px 4px 0 0}
+.wk-c.last .wk-b{background:var(--esp)} .wk-c.last .wk-v{color:var(--ink);font-weight:600}
+.wk-x{display:flex;gap:6px;margin-top:6px} .wk-x span{flex:1;min-width:0;text-align:center;font-size:12px;color:var(--mute)}
+.pk{display:grid;grid-template-columns:48px minmax(0,1fr) 56px;gap:4px 12px;align-items:center;padding:4px 0;font-size:13px}
+.pk .bar{grid-column:auto;height:10px;border-radius:5px}
+.pk .bar span{border-radius:5px}
+.pk-t{color:var(--mute)} .pk-v{text-align:right;font-weight:500}
+.pk-m{grid-column:2/-1;font-size:12px;color:var(--pastor);margin-top:-2px}
+.svc{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--ink2);display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.svc input{height:40px;border:0;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line2);background:#fff;padding:0 8px;font-size:15px}
+.testbar{background:#FFF3D1;color:#6B4A00;font-size:13px;font-weight:500;text-align:center;padding:6px 16px}
 #printArea{display:none}
 @media print{
   @page{size:58mm auto;margin:0}
@@ -393,6 +448,7 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 </head>
 <body>
 <div class="app">
+  <div class="testbar" id="testbar" hidden>測試模式：這裡的資料不會上傳，也不會影響真的帳</div>
   <header class="top">
     <div class="brand"><span class="logo">LIFE <em>CAFÉ</em></span><small>收銀</small></div>
     <nav class="tabs" id="tabs"></nav>
@@ -436,7 +492,7 @@ const ICONS = {
   minus:'<path d="M5 12h14"/>', plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
   x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   pencil:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
-  left:'<path d="m15 18-6-6 6-6"/>', right:'<path d="m9 18 6-6-6-6"/>',
+  left:'<path d="m15 18-6-6 6-6"/>', down:'<path d="m6 9 6 6 6-6"/>', right:'<path d="m9 18 6-6-6-6"/>',
   copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
   undo:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
@@ -458,7 +514,9 @@ const GROUP_LABEL = { '飲品':'飲品', '固定':'固定', 'A':'A 組', 'B':'B 
 const gLabel = g => GROUP_LABEL[g] || g;
 
 /* ======================= 資料 ======================= */
-const KEY = 'lifecafe-pos-v1';
+// 網址加 ?test 是測試模式：資料存在另一個地方、完全不連雲端（模擬測試用，不會弄亂真的帳）
+const TEST = /[?&]test\b/.test(location.search);
+const KEY = TEST ? 'lifecafe-pos-test' : 'lifecafe-pos-v1';
 function seed() {
   const I = (group, name, price, paper, micro, oven) => ({ id: uid(), group, name, price, stock: 10, track: true, active: true, paper, micro, oven });
   const D = (name, price) => ({ id: uid(), group: '飲品', name, price, stock: 0, track: false, active: true, paper: '', micro: '', oven: '' });
@@ -559,7 +617,7 @@ function soldMap(d) {
 }
 
 /* ======================= 畫面 ======================= */
-const TABS = [['order','coffee','點餐'],['orders','receipt','訂單'],['inv','box','庫存'],['close','clip','結帳表']];
+const TABS = [['order','coffee','點餐'],['orders','receipt','訂單'],['inv','box','庫存'],['close','clip','結帳表'],['stats','chart','分析']];
 function renderTabs() {
   $('#tabs').innerHTML = TABS.map(([k, icn, t]) => `<button class="tab ${ui.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}"><span>${t}</span></button>`).join('');
 }
@@ -573,7 +631,7 @@ function render() {
   ['main', '.menu', '.tk-lines'].forEach(s => { const el = s === 'main' ? $('#view') : $(s); if (el) keep[s] = el.scrollTop; });
   renderTabs();
   const v = $('#view');
-  v.innerHTML = ui.tab === 'order' ? viewOrder() : ui.tab === 'orders' ? viewOrders() : ui.tab === 'inv' ? viewInv() : viewClose();
+  v.innerHTML = ui.tab === 'order' ? viewOrder() : ui.tab === 'orders' ? viewOrders() : ui.tab === 'inv' ? viewInv() : ui.tab === 'stats' ? viewStats() : viewClose();
   Object.entries(keep).forEach(([s, t]) => { const el = s === 'main' ? v : $(s); if (el) el.scrollTop = t; });
   paintChip();
   syncCat();
@@ -711,10 +769,15 @@ function viewOrders() {
 function viewInv() {
   const sold = soldMap(today());
   const lows = db.items.filter(i => i.active && i.track && i.stock <= 3);
-  const secs = groupList().map(g => {
-    const its = db.items.filter(i => i.group === g);
-    if (!its.length) return '';
-    return `<div class="grp"><b>${esc(gLabel(g))}</b></div><div class="inv-list">` + its.map(i => `
+  if (!ui.fold) { try { ui.fold = new Set(JSON.parse(localStorage.getItem('lifecafe-inv-fold') || '[]')); } catch (e) { ui.fold = new Set(); } }
+  const gs = groupList().filter(g => db.items.some(i => i.group === g)), allShut = gs.length && gs.every(g => ui.fold.has(g));
+  const secs = gs.map(g => {
+    const its = db.items.filter(i => i.group === g), shut = ui.fold.has(g);
+    const lowN = its.filter(i => i.active && i.track && i.stock <= 3).length, offN = its.filter(i => !i.active).length;
+    const head = `<button class="fold-h ${shut ? 'shut' : ''}" data-act="invFold" data-g="${esc(g)}" aria-expanded="${!shut}">${ic('down', 18, 2)}<b>${esc(gLabel(g))}</b>
+      <span class="fold-sum">${its.length} 項${offN ? `・下架 ${offN}` : ''}${lowN ? `・<em>${lowN} 項快賣完</em>` : ''}</span></button>`;
+    if (shut) return head;
+    return head + `<div class="inv-list">` + its.map(i => `
       <div class="inv ${i.active ? '' : 'off'}">
         <button class="inv-name" data-act="invEdit" data-id="${i.id}"><b>${esc(i.name)}${ic('pencil', 14)}</b>
           <small>${money(i.price)}・今天賣出 ${(sold[i.id] || {}).qty || 0} 個</small></button>
@@ -724,12 +787,13 @@ function viewInv() {
       </div>`).join('') + '</div>';
   }).join('');
   return `<div class="page" style="max-width:760px">
-    <div class="ph"><h1>庫存</h1><span class="sp"></span><button class="btn" data-act="invNew">新增品項</button></div>
+    <div class="ph"><h1>庫存</h1><span class="sp"></span><button class="btn ghost" data-act="invFoldAll">${allShut ? '全部展開' : '全部收合'}</button><button class="btn" data-act="invNew">新增品項</button></div>
     ${lows.length ? `<div class="alert">快賣完了：${lows.map(i => esc(i.name) + ' 剩 ' + i.stock).join('、')}</div>` : ''}
     <p class="muted" style="margin:0 0 4px;font-size:14px">結帳時會自動扣庫存，作廢訂單會加回來。進貨或盤點時直接改數字。</p>
     ${secs}
   </div>`;
 }
+function saveFold() { try { localStorage.setItem('lifecafe-inv-fold', JSON.stringify([...ui.fold])); } catch (e) {} }
 function itemModal() {
   const e = ui.edit, isNew = !db.items.some(i => i.id === e.id);
   const groups = groupList();
@@ -858,6 +922,143 @@ function monthText(m) {
   return `LIFE CAFÉ ${+m.split('-')[1]} 月牧者接待＋新朋友\n牧者接待 ${money(s.pastor)}\n新朋友 ${s.nfPeople} 人 ${money(s.nfAmount)}\n合計 ${money(s.pastor + s.nfAmount)}`;
 }
 
+/* ----- 分析 ----- */
+const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+const tmin = iso => { const d = new Date(iso); return d.getHours() * 60 + d.getMinutes(); };
+const hhmm = m => pad(Math.floor(m / 60)) + ':' + pad(Math.round(m) % 60);
+const toMin = s => { const [h, m] = String(s || '').split(':').map(Number); return isNaN(h) ? null : h * 60 + (m || 0); };
+const services = () => (db.settings.services && db.settings.services.length === 2 ? db.settings.services : ['09:00', '11:00']);
+function periodLabel(m) {
+  const [a, b] = services().map(toMin);
+  return m < a ? '第一堂開始前' : m < b ? '第一堂～第二堂之間' : '第二堂開始後';
+}
+const ACT_LABEL = { more: '多訂', bit: '多訂一點', keep: '維持', less: '可以少訂', none: '最近沒賣出' };
+const ACT_ORDER = { more: 0, bit: 1, keep: 2, less: 3, none: 4 };
+function saleDays() { return [...new Set(db.orders.filter(o => !o.voided).map(o => o.date))].sort(); }
+function analyze(days) {
+  const set = new Set(days), N = days.length;
+  const os = db.orders.filter(o => !o.voided && set.has(o.date)).sort((a, b) => a.time < b.time ? -1 : 1);
+  const per = {}, dayTot = {}, slots = {};
+  days.forEach(d => dayTot[d] = { total: 0, count: 0 });
+  let total = 0, dineIn = 0;
+  os.forEach(o => {
+    total += o.total; if (o.dine === 'in') dineIn++;
+    dayTot[o.date].total += o.total; dayTot[o.date].count++;
+    const m = tmin(o.time), sl = Math.floor(m / 30) * 30; slots[sl] = (slots[sl] || 0) + 1;
+    o.lines.forEach(l => {
+      const it = itemById(l.itemId), k = it ? it.id : l.name;
+      const p = per[k] = per[k] || { k, name: it ? it.name : l.name, group: it ? it.group : '', qty: 0, amt: 0, byDay: {}, soldOut: {}, start: {}, end: {} };
+      p.qty += l.qty; p.amt += l.qty * l.price; p.byDay[o.date] = (p.byDay[o.date] || 0) + l.qty;
+      if (typeof l.left === 'number') {
+        if (!(o.date in p.start)) p.start[o.date] = l.left + l.qty;
+        p.end[o.date] = l.left;
+        if (l.left === 0 && !(o.date in p.soldOut)) p.soldOut[o.date] = m;
+      }
+    });
+  });
+  return { N, days, orders: os.length, total, dineIn, per, dayTot, slots };
+}
+// 叫貨建議：估每個週日「想買的人數」。賣完的那天，真正想買的人比準備的多，抓準備量 ×1.25；
+// 沒賣完的那天就是實際賣出數。平均後加 1 個備用，再跟平常準備的量比，決定多訂／少訂
+function advise(A, i) {
+  const p = A.per[i.id] || { qty: 0, byDay: {}, soldOut: {}, start: {}, end: {} }, N = A.N;
+  const avg = p.qty / N, so = Object.keys(p.soldOut).length;
+  const avgStart = mean(Object.values(p.start)), avgLeft = mean(Object.values(p.end)), soT = mean(Object.values(p.soldOut));
+  if (!p.qty) return { i, avg, so, soT, avgLeft, act: 'none', target: null };
+  const demand = mean(A.days.map(d => d in p.soldOut ? p.start[d] * 1.25 : (p.byDay[d] || 0)));
+  let target = Math.max(1, Math.ceil(demand + 1));
+  // 常賣完（一半以上的週日）：至少準備到賣完那幾天的量 ×1.25；偶爾賣完：至少跟那幾天一樣多。有賣完過就不會叫你少訂
+  if (so) target = Math.max(target, Math.ceil(mean(Object.keys(p.soldOut).map(d => p.start[d])) * (so / N >= 0.5 ? 1.25 : 1)));
+  const base = avgStart ?? target;
+  let act = target > base + 0.5 ? (so / N >= 0.5 ? 'more' : 'bit') : target < base - 1 ? 'less' : 'keep';
+  if (so && act === 'less') act = 'keep';
+  return { i, avg, so, soT, avgLeft, act, target };
+}
+function adviceList(A) {
+  return db.items.filter(i => i.active && i.track).map(i => advise(A, i))
+    .sort((a, b) => ACT_ORDER[a.act] - ACT_ORDER[b.act] || b.avg - a.avg);
+}
+const fmt1 = n => (Math.round(n * 10) / 10).toString();
+function viewStats() {
+  const all = saleDays(), r = ui.statRange || 4;
+  const days = r === 'all' ? all : all.slice(-r);
+  const ranges = [[4, '最近 4 週'], [8, '最近 8 週'], ['all', '全部']];
+  const head = `<div class="ph"><h1>分析</h1><span class="sp"></span>
+    <div class="seg">${ranges.map(([v, t]) => `<button class="${String(r) === String(v) ? 'on' : ''}" data-act="statRange" data-v="${v}">${t}</button>`).join('')}</div></div>`;
+  if (!days.length) return `<div class="page">${head}<div class="empty-big">還沒有訂單。開始營業後，這裡會算出熱銷品項、幾點賣完和叫貨建議</div></div>`;
+  const A = analyze(days), N = A.N;
+  const prevDays = r === 'all' ? [] : all.slice(-2 * r, -r), P = prevDays.length ? analyze(prevDays) : null;
+  const span = `${md(days[0])}～${md(days[days.length - 1])}`;
+
+  // 叫貨建議
+  const adv = adviceList(A);
+  const advRows = adv.map(a => {
+    const sold = a.so ? `${N} 週有 ${a.so} 週賣完` : '都沒賣完';
+    const when = a.soT !== null ? `${hhmm(a.soT)}<small>${periodLabel(a.soT)}</small>` : '<span class="muted">—</span>';
+    const left = a.avgLeft !== null ? `${fmt1(a.avgLeft)} 個` : '—';
+    return `<div class="adv">
+      <div><b>${esc(a.i.name)}</b><small class="narrow">平均每週 ${fmt1(a.avg)} 個・${sold}${a.soT !== null ? '・約 ' + hhmm(a.soT) + ' 賣完' : ''}</small></div>
+      <div class="r wide">${fmt1(a.avg)} 個</div>
+      <div class="wide">${sold}</div>
+      <div class="wide">${when}</div>
+      <div class="r wide">${left}</div>
+      <div class="adv-go"><span class="act ${a.act}">${ACT_LABEL[a.act]}</span>${a.target ? `<span class="act-n">${a.target}<small>個</small></span>` : ''}</div>
+    </div>`;
+  }).join('');
+  const advCard = `<div class="card">
+    <div class="card-h"><div><h2>點心叫貨建議</h2><p class="sub-h">依 ${span} 共 ${N} 個週日。賣完的品項，真正想買的人可能更多</p></div>
+      <button class="btn ghost sm" data-act="copyAdvice">複製叫貨清單</button></div>
+    <div class="adv h"><div>品項</div><div class="r wide">平均每週日賣</div><div class="wide">賣完次數</div><div class="wide">通常幾點賣完</div><div class="r wide">平均剩下</div><div class="adv-go">下週建議準備</div></div>
+    ${advRows || '<div class="empty-big" style="padding:24px">沒有計庫存的品項</div>'}</div>`;
+
+  // 熱銷排行
+  const rank = (isDrink, title) => {
+    const list = Object.values(A.per).filter(p => (p.group === '飲品') === isDrink).sort((a, b) => b.qty - a.qty);
+    if (!list.length) return `<div class="card"><h2>${title}</h2><div class="muted" style="font-size:14px">這段時間沒有賣出</div></div>`;
+    const max = list[0].qty;
+    return `<div class="card"><h2>${title}</h2>${list.map((p, k) => {
+      const pp = P && P.per[p.k], prev = pp ? pp.qty / P.N : 0, now = p.qty / N;
+      const tr = P ? (prev ? Math.round((now - prev) / prev * 100) : null) : undefined;
+      const trTxt = tr === undefined ? '' : tr === null ? '<span class="tr up">新</span>' : Math.abs(tr) < 10 ? '<span class="tr">持平</span>' : `<span class="tr ${tr > 0 ? 'up' : 'dn'}">${tr > 0 ? '多' : '少'} ${Math.abs(tr)}%</span>`;
+      return `<div class="rk ${k === 0 ? 'lead' : ''}"><i>${k + 1}</i><b>${esc(p.name)}</b><span class="rk-v">${p.qty}<small> 份・每週 ${fmt1(now)}</small>${trTxt}</span>
+        <div class="bar"><span style="width:${Math.max(2, p.qty / max * 100)}%"></span></div></div>`;
+    }).join('')}${P ? `<p class="sub-h" style="margin:12px 0 0">「多／少 %」是跟再前面 ${P.N} 個週日的每週平均比</p>` : ''}</div>`;
+  };
+
+  // 每週營業額
+  const vals = days.map(d => A.dayTot[d].total), vmax = Math.max(...vals, 1);
+  const wk = `<div class="card"><h2>每個週日的營業額</h2>
+    <div class="wk">${days.map((d, k) => `<div class="wk-c ${k === days.length - 1 ? 'last' : ''}" title="${md(d)} ${money(vals[k])}・${A.dayTot[d].count} 單"><span class="wk-v">${money(vals[k])}</span><span class="wk-b" style="height:${Math.max(2, vals[k] / vmax * 100)}%"></span></div>`).join('')}</div>
+    <div class="wk-x">${days.map(d => `<span>${md(d)}</span>`).join('')}</div></div>`;
+
+  // 什麼時候最忙
+  const ks = Object.keys(A.slots).map(Number).sort((a, b) => a - b);
+  const svc = services().map(toMin);
+  let peak = '';
+  if (ks.length) {
+    const lo = Math.min(ks[0], ...svc.map(m => Math.floor(m / 30) * 30)), hi = ks[ks.length - 1];
+    const rows = []; for (let m = lo; m <= hi; m += 30) rows.push(m);
+    const pmax = Math.max(...rows.map(m => A.slots[m] || 0));
+    peak = `<div class="card"><h2>什麼時候最忙</h2><p class="sub-h">平均每個週日、每半小時有幾單</p>
+      ${rows.map(m => { const v = (A.slots[m] || 0) / N, mark = svc.map((s, k) => s >= m && s < m + 30 ? (k ? '第二堂' : '第一堂') + ' ' + hhmm(s) : '').filter(Boolean).join(' ');
+        return `<div class="pk ${(A.slots[m] || 0) === pmax ? 'lead' : ''}"><span class="pk-t">${hhmm(m)}</span><div class="bar"><span style="width:${pmax ? Math.max(v ? 2 : 0, (A.slots[m] || 0) / pmax * 100) : 0}%"></span></div><span class="pk-v">${fmt1(v)} 單</span>${mark ? `<span class="pk-m">${mark} 開始</span>` : ''}</div>`; }).join('')}
+      <div class="svc">聚會時間　第一堂 <input type="time" data-svc="0" value="${services()[0]}">　第二堂 <input type="time" data-svc="1" value="${services()[1]}"></div></div>`;
+  }
+  const sum = `<div class="st-sum"><span>${span}・${N} 個週日</span><span>營業額<b class="money">${money(A.total)}</b></span><span>平均每週日<b class="money">${money(A.total / N)}</b></span>
+    <span>訂單<b class="num">${A.orders}</b> 筆</span><span>平均每單<b class="money">${money(A.orders ? A.total / A.orders : 0)}</b></span><span>內用<b class="num">${A.orders ? Math.round(A.dineIn / A.orders * 100) : 0}%</b></span></div>`;
+  return `<div class="page">${head}${sum}${N < 2 ? '<div class="note">目前只有 1 個週日的資料，建議參考就好；累積越多週越準</div>' : ''}
+    ${advCard}
+    <div class="st-grid">${rank(false, '點心排行')}${rank(true, '飲品排行')}</div>
+    <div class="st-grid">${wk}${peak}</div></div>`;
+}
+function adviceText() {
+  const all = saleDays(), r = ui.statRange || 4, days = r === 'all' ? all : all.slice(-r);
+  if (!days.length) return '';
+  const A = analyze(days);
+  return `LIFE CAFÉ 下週點心建議（依 ${md(days[0])}～${md(days[days.length - 1])} 共 ${A.N} 個週日）\n` +
+    adviceList(A).filter(a => a.target).map(a => `${a.i.name} ${a.target} 個（${ACT_LABEL[a.act]}${a.so ? `，${A.N} 週賣完 ${a.so} 次` : ''}）`).join('\n');
+}
+
 /* ----- 分類跳轉 ----- */
 const menuScroller = () => matchMedia('(max-width:699px)').matches ? $('#view') : $('.menu');
 function paintCat(k) { ui.cat = k; document.querySelectorAll('.cat').forEach((c, i) => c.classList.toggle('on', i === k)); }
@@ -921,6 +1122,10 @@ const ACT = {
   restoreOrder: d => { const o = db.orders.find(o => o.id === d.id); o.voided = false; stockApply(o.lines, -1); save(); render(); toast(`#${o.no} 已恢復`); },
   od: d => { ui.ordDate = +d.d === 0 ? defaultDay() : stepDay(ui.ordDate, +d.d); render(); },
   stock: d => { const i = itemById(d.id); i.stock = Math.max(0, i.stock + +d.d); save(); render(); },
+  statRange: d => { ui.statRange = d.v === 'all' ? 'all' : +d.v; render(); },
+  copyAdvice: () => { const t = adviceText(); if (t) copy(t); },
+  invFold: d => { ui.fold.has(d.g) ? ui.fold.delete(d.g) : ui.fold.add(d.g); saveFold(); render(); },
+  invFoldAll: () => { const gs = groupList().filter(g => db.items.some(i => i.group === g)); const all = gs.every(g => ui.fold.has(g)); ui.fold = new Set(all ? [] : gs); saveFold(); render(); },
   invNew: () => { ui.edit = { id: uid(), group: '固定', name: '', price: 0, stock: 0, track: true, active: true, paper: '', micro: '', oven: '' }; openModal(itemModal()); },
   invEdit: d => { ui.edit = { ...itemById(d.id) }; openModal(itemModal()); },
   eGroup: d => { ui.edit.group = d.g; openModal(itemModal()); },
@@ -1013,6 +1218,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.stock) { const i = itemById(t.dataset.stock); i.stock = Math.max(0, toInt(t.value)); save(); render(); }
+  if (t.dataset.svc !== undefined && /^\d\d:\d\d$/.test(t.value)) { const sv = services().slice(); sv[+t.dataset.svc] = t.value; sv.sort(); db.settings.services = sv; save(); render(); }
   if (t.dataset.active) { const i = itemById(t.dataset.active); i.active = t.checked; save(); render(); }
   if (t.dataset.etrack !== undefined) { ui.edit.track = t.checked; openModal(itemModal()); }
 });
@@ -1040,9 +1246,9 @@ function checkout() {
   if (!ui.dine) return toast('請先選內用或外帶');
   const lines = ui.cart.map(l => ({ itemId: l.itemId, name: l.name, price: l.price, qty: l.qty }));
   const total = lines.reduce((s, l) => s + l.price * l.qty, 0);
-  let o;
+  let o, oldLines = null;
   if (ui.editing) {
-    o = db.orders.find(o => o.id === ui.editing);
+    o = db.orders.find(o => o.id === ui.editing); oldLines = o.lines;
     stockApply(o.lines, +1); stockApply(lines, -1);
     // 修改後的收現：這次有輸入就用新的；沒輸入時，原本收的錢還夠才保留，不然不印找零
     const tendered = ui.pay !== 'cash' ? null : ui.tendered >= total ? ui.tendered : o.tendered >= total ? o.tendered : null;
@@ -1053,6 +1259,10 @@ function checkout() {
       tendered: ui.pay === 'cash' && ui.tendered >= total ? ui.tendered : null, voided: false };
     db.orders.push(o); stockApply(lines, -1);
   }
+  // 記下這單結完後每樣還剩幾個（分析頁用來算「幾點賣完」）。
+  // 修改舊單時不能用現在的庫存（那是之後的數字），改用原本記的剩餘數，依數量差調整
+  if (oldLines) lines.forEach(l => { const ol = oldLines.find(x => x.itemId === l.itemId); if (ol && typeof ol.left === 'number') l.left = Math.max(0, ol.left - (l.qty - ol.qty)); });
+  else lines.forEach(l => { const i = itemById(l.itemId); if (i && i.track) l.left = i.stock; });
   save();
   const wasEdit = !!ui.editing, tendered = ui.tendered, pay = ui.pay;
   ui.cart = []; ui.editing = null; ui.pay = 'cash'; ui.dine = null; ui.tag = ''; ui.people = 1; ui.tendered = 0; ui.sheet = false;
@@ -1336,10 +1546,10 @@ document.addEventListener('click', e => { const t = e.target; if (t.matches('inp
 const SB_URL = 'https://xziokuyieegbuznwrnjp.supabase.co';
 const SB_KEY = 'sb_publishable_fg9cjYZrdkzZ8oiE6yH_Kg_Qcppb6pg';
 let sb = null;
-try { sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false } }); } catch (e) {}
+try { if (!TEST) sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false } }); } catch (e) {}
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-const CL = { token: lsGet('lifecafe-token', ''), state: 'off', linked: !!lsGet('lifecafe-linked', false), flushing: false, timer: null };
+const CL = { token: lsGet('lifecafe-token', ''), state: 'off', linked: !TEST && !!lsGet('lifecafe-linked', false), flushing: false, timer: null };
 let outbox = lsGet('lifecafe-outbox', {});   // 'table:pk' → { t, row, h }
 let synced = lsGet('lifecafe-synced', {});   // 'table:pk' → hash
 const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
@@ -1371,7 +1581,7 @@ function diffQueue() {
   lsSet('lifecafe-outbox', outbox);
 }
 function cloudChanged() {
-  if (!CL.linked) return;
+  if (!CL.linked || TEST) return;   // 測試模式絕對不排上傳
   diffQueue(); paintCloud();
   clearTimeout(CL.timer); CL.timer = setTimeout(flush, 600);
 }
@@ -1514,6 +1724,7 @@ async function boot() {
   await syncNow(true);
 }
 
+if (TEST) $('#testbar').hidden = false;
 render();
 boot();
 </script>
