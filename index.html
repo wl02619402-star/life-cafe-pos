@@ -207,6 +207,7 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .datenav{display:flex;align-items:center;gap:4px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);border-radius:12px;padding:4px}
 .datenav button{width:44px;height:44px;border-radius:8px;display:grid;place-items:center;color:var(--ink2)}
 .datenav button:active,.datenav button:hover{background:var(--raised)}
+.datenav button:disabled{opacity:.3;background:none}
 .datenav .d{min-width:112px;text-align:center;font-weight:600;font-size:16px;font-variant-numeric:tabular-nums}
 .datenav .d small{font-size:13px;color:var(--mute);font-weight:400;margin-left:4px}
 .muted{color:var(--mute)}
@@ -515,6 +516,15 @@ function heatText(i) {
 }
 function dayOrders(d) { return db.orders.filter(o => o.date === d); }
 // 預設看哪一天：今天是週日或今天有訂單就看今天，不然看最近的週日
+// 日期箭頭的停靠點：每個週日 ＋ 今天 ＋ 有訂單或結帳紀錄的日子；不會跳到今天以後
+function stepDay(s, dir) {
+  const t = today();
+  if (dir > 0 && s >= t) return s;
+  const marks = new Set([t, ...db.orders.map(o => o.date), ...Object.keys(db.closings)]);
+  let c = stepSunday(s, dir);
+  marks.forEach(m => { if (dir < 0 ? (m < s && m > c) : (m > s && m < c)) c = m; });
+  return dir > 0 && c > t ? t : c;
+}
 function defaultDay() { const t = today(); return dow(t) === 0 || dayOrders(t).length ? t : sundayOf(t); }
 function dayStats(d) {
   const s = { count: 0, system: 0, cash: 0, pastor: 0, nf: 0, nfPeople: 0, dineIn: 0, dineOut: 0 };
@@ -652,9 +662,9 @@ function ticketHTML() {
 /* ----- 訂單 ----- */
 function dateNav(prefix, d) {
   const home = defaultDay();
-  return `<div class="datenav"><button data-act="${prefix}" data-d="-1" aria-label="上一個週日">${ic('left')}</button>
+  return `<div class="datenav"><button data-act="${prefix}" data-d="-1" aria-label="往前">${ic('left')}</button>
     <div class="d">${md(d)}<small>${wd(d)}</small></div>
-    <button data-act="${prefix}" data-d="1" aria-label="下一個週日">${ic('right')}</button></div>
+    <button data-act="${prefix}" data-d="1" aria-label="往後" ${d >= today() ? 'disabled' : ''}>${ic('right')}</button></div>
     ${d !== home ? `<button class="btn ghost sm" data-act="${prefix}" data-d="0">回到${home === today() ? '今天' : '這週日'}</button>` : ''}`;
 }
 function viewOrders() {
@@ -878,7 +888,7 @@ const ACT = {
     o.voided = true; stockApply(o.lines, +1); save(); render(); toast(`#${o.no} 已作廢，庫存已加回`);
   },
   restoreOrder: d => { const o = db.orders.find(o => o.id === d.id); o.voided = false; stockApply(o.lines, -1); save(); render(); toast(`#${o.no} 已恢復`); },
-  od: d => { ui.ordDate = +d.d === 0 ? defaultDay() : stepSunday(ui.ordDate, +d.d); render(); },
+  od: d => { ui.ordDate = +d.d === 0 ? defaultDay() : stepDay(ui.ordDate, +d.d); render(); },
   stock: d => { const i = itemById(d.id); i.stock = Math.max(0, i.stock + +d.d); save(); render(); },
   invNew: () => { ui.edit = { id: uid(), group: '固定', name: '', price: 0, stock: 0, track: true, active: true, paper: '', micro: '', oven: '' }; openModal(itemModal()); },
   invEdit: d => { ui.edit = { ...itemById(d.id) }; openModal(itemModal()); },
@@ -898,7 +908,7 @@ const ACT = {
     if (!await askConfirm(`刪除「${e.name}」？`, '舊訂單裡的紀錄會保留。如果只是這週沒賣，用「下架」就好。', '刪除', true)) return openModal(itemModal());
     db.items = db.items.filter(i => i.id !== e.id); (db.deletedItems = db.deletedItems || []).push({ ...e, deleted: true }); save(); closeModal(); render(); toast('已刪除');
   },
-  cd: d => { ui.clDate = +d.d === 0 ? defaultDay() : stepSunday(ui.clDate, +d.d); ui.month = ui.clDate.slice(0, 7); render(); },
+  cd: d => { ui.clDate = +d.d === 0 ? defaultDay() : stepDay(ui.clDate, +d.d); ui.month = ui.clDate.slice(0, 7); render(); },
   clPick: d => { ui.clDate = d.d; render(); $('#view').scrollTop = 0; },
   mo: d => { const [y, m] = ui.month.split('-').map(Number); const t = new Date(y, m - 1 + +d.d, 1); ui.month = t.getFullYear() + '-' + pad(t.getMonth() + 1); render(); },
   clFill: () => { ui.cl.cash = ui.cl.st.cash; render(); },
