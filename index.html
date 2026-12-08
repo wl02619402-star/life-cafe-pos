@@ -446,9 +446,9 @@ const gLabel = g => GROUP_LABEL[g] || g;
 const KEY = 'lifecafe-pos-v1';
 function seed() {
   const I = (group, name, price, paper, micro, oven) => ({ id: uid(), group, name, price, stock: 10, track: true, active: true, paper, micro, oven });
-  const D = name => ({ id: uid(), group: '飲品', name, price: 0, stock: 0, track: false, active: true, paper: '', micro: '', oven: '' });
+  const D = (name, price) => ({ id: uid(), group: '飲品', name, price, stock: 0, track: false, active: true, paper: '', micro: '', oven: '' });
   const items = [
-    D('拿鐵'), D('美式'), D('早餐茶'), D('鮮奶茶'), D('榛果拿鐵'), D('海鹽焦糖拿鐵'),
+    D('拿鐵', 85), D('美式', 60), D('早餐茶', 50), D('鮮奶茶', 60), D('榛果拿鐵', 95), D('海鹽焦糖拿鐵', 95),
     I('固定','蟹殼黃',60,'鹹','1分30秒','4分（2分翻面）'),
     I('固定','蘿蔔絲餅',60,'鹹','1分30秒','4分'),
     I('固定','蘑菇起司',70,'鹹','2分','2分'),
@@ -471,6 +471,9 @@ function seed() {
 }
 function load() { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.items) return d; } catch (e) {} return null; }
 let db = load() || seed();
+// 2026-12-09 飲品定價：舊裝置上還是 $0 的飲品補上價格
+const DRINK_PRICE = { '拿鐵': 85, '美式': 60, '早餐茶': 50, '鮮奶茶': 60, '榛果拿鐵': 95, '海鹽焦糖拿鐵': 95 };
+db.items.forEach(i => { if (i.group === '飲品' && !i.price && DRINK_PRICE[i.name]) i.price = DRINK_PRICE[i.name]; });
 function saveLocal() {
   try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('儲存失敗：裝置空間不足？'); }
 }
@@ -948,7 +951,7 @@ document.addEventListener('input', e => {
       toast('收現金額最多 ' + money(TENDER_MAX));
     } else if (digits !== t.value) t.value = digits;
     ui.tendered = toInt(t.value);
-    $('#chg').innerHTML = changeHTML(cartTotal());
+    const chgEl = $('#chg'); if (chgEl) chgEl.innerHTML = changeHTML(cartTotal());
     t.parentElement.classList.toggle('on', ui.tendered > 0);
     document.querySelectorAll('.tend button').forEach(b => b.classList.toggle('on', +b.dataset.v === ui.tendered));
   }
