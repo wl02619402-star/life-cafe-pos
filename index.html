@@ -582,7 +582,7 @@ function viewOrder() {
   </div>
   <div class="cartbar ${n ? '' : 'empty'}"><button data-act="openSheet"><span class="n">${n}</span><span>${n ? '查看這張單' : '還沒點餐'}</span><b class="money">${money(total)}</b></button></div>`;
 }
-const TENDER_MAX = 3000;   // 收現金額上限（防呆）
+const TENDER_MAX = 10000;   // 收現金額上限（防呆）
 function changeHTML(total) {
   const t = ui.tendered;
   if (!t) return '';
@@ -620,7 +620,7 @@ function ticketHTML() {
       <div class="payrow">收現
         <div class="tend">${opts.map(v => `<button class="${ui.tendered === v ? 'on' : ''}" data-act="tender" data-v="${v}">${v === total ? '剛好' : money(v)}</button>`).join('')}</div></div>
       <div class="payrow">
-        <label class="money-in tin ${custom ? 'on' : ''}"><span>$</span><input data-tender value="${custom}" inputmode="numeric" maxlength="4" enterkeyhint="done" placeholder="輸入收到的金額" size="1" aria-label="收到的現金"></label>
+        <label class="money-in tin ${custom ? 'on' : ''}"><span>$</span><input data-tender value="${custom}" inputmode="numeric" maxlength="5" enterkeyhint="done" placeholder="輸入收到的金額" size="1" aria-label="收到的現金"></label>
         <span class="change" id="chg">${changeHTML(total)}</span></div></div>`;
   }
   const ready = ui.cart.length && ui.dine;
@@ -916,7 +916,7 @@ const ACT = {
   settings: () => openModal(settingsModal()),
   btConnect: async () => { try { await btConnect(); openModal(settingsModal()); toast('已連上 ' + (BT.name || '印表機')); } catch (e) { btErr(e); } },
   btOff: () => { try { BT.device && BT.device.gatt.disconnect(); } catch (e) {} BT.ch = null; BT.device = null; paintChip(); openModal(settingsModal()); },
-  btTest: () => printSlip([{ t: 'title', s: 'LIFE CAFÉ' }, { t: 'center', s: '印表機測試' }, { t: 'hr' }, { t: 'lr', l: '蟹殼黃', r: '$60' }, { t: 'lr', l: '蟹殼黃', r: '$60' }, { t: 'lr', l: '小青蔥&鹹豬肉', r: '$80' }, { t: 'hr' }, { t: 'big', l: '合計', r: '$200' }, { t: 'center', s: '中文、數字、符號都印得出來就成功了' }]),
+  btTest: () => printSlip([{ t: 'title', s: 'LIFE CAFÉ' }, { t: 'center', s: '印表機測試' }, { t: 'hr' }, { t: 'item', l: '蟹殼黃', q: 2, r: '$120' }, { t: 'item', l: '小青蔥&鹹豬肉', q: 1, r: '$80' }, { t: 'hr' }, { t: 'big', l: '合計', r: '$200' }, { t: 'center', s: '中文、數字、符號都印得出來就成功了' }]),
   setToggle: d => { db.settings[d.k] = !db.settings[d.k]; save(); openModal(settingsModal()); },
   exportData: () => {
     const blob = new Blob([JSON.stringify(db, null, 1)], { type: 'application/json' });
@@ -1062,6 +1062,25 @@ function drawSlip(rows) {
         ls.forEach((ln, k) => { if (draw) { ctx.textAlign = 'left'; ctx.fillText(ln, P, y + z); if (k === 0 && r.r) { ctx.textAlign = 'right'; ctx.fillText(r.r, W - P, y + z); } } y += z + 9; });
         if (r.sub) { set(19, false); if (draw) { ctx.textAlign = 'left'; ctx.fillText(r.sub, P + 4, y + 19); } y += 27; }
       }
+      else if (r.t === 'item') {
+        // 品項 ×數量 + 每一份一個打勾格子（出一份勾一格）
+        const z = 24, B = 22, G = 6, q = Math.max(1, r.q || 1);
+        set(z, false);
+        const label = r.l + (q > 1 ? ' ×' + q : ''), rw = ctx.measureText(r.r || '').width, lw = ctx.measureText(label).width;
+        const boxes = (x0, top, n) => { if (!draw) return; ctx.lineWidth = 2; for (let k = 0; k < n; k++) ctx.strokeRect(x0 + k * (B + G) + 1, top + 1, B - 2, B - 2); };
+        const boxW = q * B + (q - 1) * G, room = W - 2 * P - rw - 14;
+        if (lw + 12 + boxW <= room) {
+          if (draw) { ctx.textAlign = 'left'; ctx.fillText(label, P, y + z); ctx.textAlign = 'right'; ctx.fillText(r.r, W - P, y + z); }
+          boxes(P + lw + 12, y + z - B + 2, q);
+          y += z + 14;
+        } else {
+          const ls = wrap(label, room);
+          ls.forEach((ln, k) => { if (draw) { ctx.textAlign = 'left'; ctx.fillText(ln, P, y + z); if (k === 0) { ctx.textAlign = 'right'; ctx.fillText(r.r, W - P, y + z); } } y += z + 9; });
+          const per = Math.max(1, Math.floor((W - 2 * P - 8 + G) / (B + G)));
+          for (let k = 0; k < q; k += per) { boxes(P + 8, y, Math.min(per, q - k)); y += B + 8; }
+          y += 4;
+        }
+      }
       else if (r.t === 'hr') { if (draw) { for (let x = P; x < W - P; x += 12) ctx.fillRect(x, y + 10, 7, 2); } y += 22; }
       else if (r.t === 'gap') { y += r.h || 14; }
     }
@@ -1180,8 +1199,8 @@ function printOrder(o, opt) {
   const rows = [{ t: 'title', s: 'LIFE CAFÉ' }, { t: 'center', s: dt(o.time), z: 20 }, { t: 'gap', h: 4 },
     ...(o.dine ? [{ t: 'center', s: DINE[o.dine], z: 30, b: true }] : []),
     { t: 'lr', l: '訂單 #' + o.no, r: PAY[o.pay].label + (o.pay === 'nf' ? ' ' + o.people + '人' : ''), b: true }, { t: 'hr' }];
-  // 給出餐的人看：一份餐點印一行，出一份就劃掉一行（不用「×2」）
-  o.lines.forEach(l => { for (let k = 0; k < l.qty; k++) rows.push({ t: 'lr', l: l.name, r: money(l.price) }); });
+  // 給出餐的人看：品項 ×數量，後面每一份一個小格子，出一份勾一格
+  o.lines.forEach(l => rows.push({ t: 'item', l: l.name, q: l.qty, r: money(l.price * l.qty) }));
   rows.push({ t: 'hr' }, { t: 'big', l: '合計', r: money(o.total) });
   if (o.pay === 'cash' && o.tendered) rows.push({ t: 'lr', l: '收現', r: money(o.tendered) }, { t: 'lr', l: '找零', r: money(o.tendered - o.total) });
   if (o.editedAt) rows.push({ t: 'text', s: '（此單已修改 ' + dt(o.editedAt).slice(11) + '）', z: 18 });
