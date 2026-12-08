@@ -17,15 +17,14 @@
   --paper:#F4F0E8; --counter:#ECE6DB; --card:#FFFDF9; --raised:#EFE9DF;
   --line:rgba(31,27,22,.09); --line2:rgba(31,27,22,.16);
   --ink:#1F1B16; --ink2:#5E554A; --mute:#6A6155;
-  --esp:#241B15; --esp2:#3A2C22; --lime:#C9E54A;
+  --esp:#241B15; --esp2:#3A2C22; --crema:#E2B565;
   --cash:#2F7A50; --pastor:#6B4BA0; --nf:#A85F0E; --red:#BF3F1E;
-  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
   --ease:cubic-bezier(.22,1,.36,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--paper);color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
-  -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+  -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;transition:background-color .15s var(--ease),color .15s var(--ease),border-color .15s var(--ease),box-shadow .15s var(--ease),transform .12s var(--ease)}
 button:disabled{cursor:default}
 button:focus-visible,input:focus-visible{outline:2px solid var(--esp);outline-offset:2px}
@@ -40,29 +39,32 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
   padding:8px 16px;padding-top:calc(8px + env(safe-area-inset-top));position:relative;z-index:30;min-height:56px}
 .brand{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
 .logo{font-family:Fraunces,Georgia,"Times New Roman",serif;font-weight:600;font-size:22px;letter-spacing:.01em}
-.logo em{font-style:normal;color:var(--lime)}
+.logo em{font-style:normal;color:var(--crema)}
 .brand small{font-size:13px;color:#B5A795;font-weight:400}
 .tabs{display:flex;gap:4px;margin-left:8px}
 .tab{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:10px;color:#B5A795;font-weight:500;font-size:15px;position:relative}
 .tab:hover{color:#E9DFD2}
 .tab.on{color:#fff;background:rgba(255,255,255,.08)}
-.tab.on::after{content:"";position:absolute;left:12px;right:12px;bottom:-8px;height:2px;border-radius:2px;background:var(--lime)}
+.tab.on::after{content:"";position:absolute;left:12px;right:12px;bottom:-8px;height:2px;border-radius:2px;background:var(--crema)}
 .chip{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:10px;
-  background:rgba(255,255,255,.07);font-size:14px;font-weight:500;color:#E4D9CB;white-space:nowrap}
-.chip:hover{background:rgba(255,255,255,.12)}
+  font-size:14px;font-weight:500;color:#D9CDBE;white-space:nowrap}
+.chip:hover{background:rgba(255,255,255,.08)}
 .chip .dot{width:8px;height:8px;border-radius:50%;background:#8C7D6E}
 .chip.cloud{margin-left:auto}
 .chip.cloud+.chip{margin-left:0}
 .chip.cloud.busy .dot{background:#E9DECF;animation:blink 1s infinite}
 .chip.cloud.err .dot{background:#F07A5F}
 @keyframes blink{50%{opacity:.3}}
-.chip.ok .dot{background:var(--lime)}
+.chip.ok .dot{background:var(--crema)}
 @media (max-width:760px){
   .top{flex-wrap:wrap;row-gap:4px;padding-bottom:0}
   .tabs{order:3;width:100%;margin:0 -4px}
-  .tab{flex:1;flex-direction:column;justify-content:center;gap:4px;font-size:12px;height:52px;padding:0;background:none!important}
+  .tab{flex:1;justify-content:center;font-size:15px;height:48px;padding:0;background:none!important}
   .tab.on::after{left:30%;right:30%;bottom:2px}
-  .chip{height:32px;padding:0 12px;font-size:13px}
+  .chip{height:36px;padding:0 8px;font-size:13px}
+  .top{gap:4px}
+  .brand small{display:none}
+  .logo{font-size:20px}
 }
 
 /* ---------- POS layout ---------- */
@@ -75,15 +77,15 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 .cats::-webkit-scrollbar{display:none}
 .cat{height:44px;padding:0 16px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);font-size:15px;font-weight:500;white-space:nowrap;display:flex;align-items:center;gap:8px}
-.cat small{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.cat small{font-size:12px;color:var(--mute)}
 .cat.on{background:var(--esp);color:#fff;box-shadow:none}
 .cat.on small{color:#B5A795}
 .grp{display:flex;align-items:baseline;gap:8px;margin:24px 0 12px;scroll-margin-top:120px}
 .grp b{font-size:16px;font-weight:600;color:var(--ink)}
-.grp span{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.grp span{font-size:12px;color:var(--mute)}
 .grp::after{content:"";flex:1;height:1px;background:var(--line2);align-self:center}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:12px}
-.tile{position:relative;text-align:left;background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);border-radius:12px;
+.tile{position:relative;text-align:left;background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);border-radius:10px;
   padding:12px;min-height:96px;display:flex;flex-direction:column;gap:4px}
 .tile:hover{box-shadow:inset 0 0 0 1px rgba(31,27,22,.28)}
 .tile:active{transform:scale(.97)}
@@ -92,7 +94,7 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .t-foot{margin-top:auto;padding-top:4px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .t-price{font-size:17px;font-weight:600}
 .t-price small{font-size:13px;font-weight:400;color:var(--mute)}
-.t-stock{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.t-stock{font-size:12px;color:var(--mute)}
 .low{color:var(--red)!important;font-weight:600}
 .t-qty{position:absolute;top:-8px;right:-8px;min-width:28px;height:28px;border-radius:14px;background:var(--esp);color:#fff;
   font-weight:600;font-size:14px;display:grid;place-items:center;padding:0 8px;box-shadow:0 0 0 2px var(--paper);font-variant-numeric:tabular-nums;animation:qin .18s var(--ease)}
@@ -111,7 +113,7 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .tk-head{display:flex;align-items:center;gap:8px;padding:16px 16px 12px;border-bottom:1px dashed var(--line2)}
 .tk-title{display:flex;flex-direction:column;gap:2px}
 .tk-title b{font-size:17px;font-weight:600}
-.tk-title span{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.tk-title span{font-size:12px;color:var(--mute)}
 .tk-head .sp{flex:1}
 .linkbtn{font-size:14px;font-weight:500;color:var(--mute);height:44px;padding:0 8px;border-radius:8px}
 .linkbtn:hover{background:var(--raised)}
@@ -123,9 +125,9 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .ln:last-child{border-bottom:0}
 .ln-main b{display:block;font-size:16px;font-weight:600}
 .ln-main small{display:block;font-size:12px;color:var(--mute);margin-top:2px;line-height:16px}
-.ln-amt{font-family:var(--mono);font-size:15px;text-align:right}
+.ln-amt{font-size:15px;text-align:right}
 .ln-ctl{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin-top:4px}
-.ln-ctl .unit{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.ln-ctl .unit{font-size:12px;color:var(--mute)}
 .ln-del{margin-left:auto;display:flex;align-items:center;gap:4px;height:44px;padding:0 12px;border-radius:8px;color:var(--red);font-weight:500;font-size:14px}
 .ln-del:hover,.ln-del:active{background:#F8E7E1}
 .step{display:inline-flex;align-items:center;box-shadow:inset 0 0 0 1px var(--line2);border-radius:10px;background:var(--card);overflow:hidden}
@@ -134,7 +136,7 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .step span,.step input{width:36px;text-align:center;font-weight:600;font-size:16px;border:0;background:none;padding:0;outline:none;font-variant-numeric:tabular-nums}
 .tk-total{display:flex;align-items:baseline;justify-content:space-between;padding:12px 16px 16px;border-top:1px dashed var(--line2)}
 .tk-total span{font-size:14px;color:var(--ink2)}
-.tk-total b{font-family:var(--mono);font-size:30px;font-weight:600;letter-spacing:-.01em}
+.tk-total b{font-size:30px;font-weight:600;letter-spacing:-.01em;line-height:1.1;padding-bottom:2px;border-bottom:3px double var(--ink)}
 .tk-foot{padding:20px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 .fld{display:flex;flex-direction:column;gap:8px}
 .fld-l{font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:8px}
@@ -146,22 +148,22 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .seg2.miss button{box-shadow:inset 0 0 0 1.5px var(--red)}
 .pay3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .payb{font-size:15px;gap:6px}
-.payb i{font-style:normal;font-family:var(--mono);font-size:12px;width:20px;height:20px;border-radius:4px;display:grid;place-items:center;color:#fff;background:var(--c)}
+.payb i{width:8px;height:8px;border-radius:50%;background:var(--c)}
 .payb.cash{--c:var(--cash)} .payb.pastor{--c:var(--pastor)} .payb.nf{--c:var(--nf)}
-.payb.on{background:var(--c);color:#fff;box-shadow:none}
-.payb.on i{background:rgba(255,255,255,.22)}
+.payb.on{background:var(--esp);color:#fff;box-shadow:none}
+.payb.on i{box-shadow:0 0 0 1.5px rgba(255,255,255,.75)}
 .payrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ink2)}
 .tend{display:flex;gap:8px;flex-wrap:wrap}
 .tend button{height:44px;padding:0 12px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line2);background:var(--card);font-weight:500;font-size:14px;font-variant-numeric:tabular-nums}
-.tend button.on{background:var(--cash);color:#fff;box-shadow:none}
+.tend button.on{background:var(--esp);color:#fff;box-shadow:none}
 .change{margin-left:auto;font-size:13px;color:var(--ink2)}
-.change b{font-family:var(--mono);font-size:18px;font-weight:600;color:var(--cash);margin-left:4px}
+.change b{font-size:18px;font-weight:600;color:var(--cash);margin-left:4px}
 .change .short,.change .short b{color:var(--red)}
 .cashbox{display:flex;flex-direction:column;gap:8px}
 .tin{flex:1;max-width:220px;background:var(--card)}
-.tin input{width:100%;font-size:17px;text-align:left}
+.money-in.tin input{width:100%;font-size:17px;text-align:left}
 .tin input::placeholder{color:var(--mute);font-weight:400;font-size:15px}
-.tin.on{box-shadow:inset 0 0 0 1.5px var(--cash)}
+.tin.on{box-shadow:inset 0 0 0 1.5px var(--esp)}
 .go{height:56px;border-radius:12px;background:var(--esp);color:#fff;font-size:18px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
 .go:disabled{background:#E3DCD0;color:var(--ink2)}
 .go:not(:disabled):active{transform:scale(.98)}
@@ -186,8 +188,8 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
     background:linear-gradient(rgba(244,240,232,0),var(--paper) 32%);z-index:50}
   .cartbar button{width:100%;height:56px;border-radius:12px;background:var(--esp);color:#fff;display:flex;align-items:center;gap:12px;padding:0 16px;
     font-size:16px;font-weight:500;box-shadow:0 8px 24px rgba(31,27,22,.18)}
-  .cartbar .n{min-width:28px;height:28px;border-radius:14px;background:var(--lime);color:var(--esp);display:grid;place-items:center;font-weight:600;padding:0 8px;font-variant-numeric:tabular-nums}
-  .cartbar b{margin-left:auto;font-family:var(--mono);font-size:20px;font-weight:600}
+  .cartbar .n{min-width:28px;height:28px;border-radius:14px;background:var(--crema);color:var(--esp);display:grid;place-items:center;font-weight:600;padding:0 8px;font-variant-numeric:tabular-nums}
+  .cartbar b{margin-left:auto;font-size:20px;font-weight:600}
   .cartbar.empty button{background:#E3DCD0;color:var(--ink2);box-shadow:none}
   .cartbar.empty .n{background:rgba(31,27,22,.08);color:var(--ink2)}
 }
@@ -217,15 +219,17 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .osum{display:flex;gap:8px 24px;flex-wrap:wrap;color:var(--ink2);font-size:13px;margin-bottom:16px;align-items:baseline}
 .osum b{color:var(--ink);font-size:17px;font-weight:600;margin:0 2px 0 6px;font-variant-numeric:tabular-nums}
 .olist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
-.oc{background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);border-radius:12px;padding:16px 16px 8px;display:flex;flex-direction:column;gap:8px}
+.oc{background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);border-radius:10px;padding:16px 16px 8px;display:flex;flex-direction:column;gap:8px}
 .oc-top{display:flex;align-items:center;gap:8px}
-.oc-no{font-family:var(--mono);font-size:16px;font-weight:600}
-.oc-time{font-family:var(--mono);font-size:12px;color:var(--mute)}
-.oc-amt{margin-left:auto;font-family:var(--mono);font-size:18px;font-weight:600}
-.tag{font-size:12px;font-weight:500;line-height:20px;padding:0 8px;border-radius:4px;color:#fff;white-space:nowrap}
-.tag.cash{background:var(--cash)} .tag.pastor{background:var(--pastor)} .tag.nf{background:var(--nf)}
-.tag.dine{background:var(--raised);color:var(--ink2)}
-.oc-items{font-size:15px;line-height:1.6}
+.oc-no{font-size:16px;font-weight:600}
+.oc-time{font-size:12px;color:var(--mute)}
+.oc-amt{margin-left:auto;font-size:18px;font-weight:600}
+.tag{font-size:13px;font-weight:500;line-height:20px;color:var(--ink2);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.tag.cash{--c:var(--cash)} .tag.pastor{--c:var(--pastor)} .tag.nf{--c:var(--nf)}
+.tag.dine{color:var(--ink);font-weight:600}.tag.dine::before{display:none}
+.oc-mid{display:flex;align-items:baseline;gap:12px}
+.oc-items{flex:1;min-width:0;font-size:15px;line-height:1.6}
 .oc-act{display:flex;gap:4px;border-top:1px dashed var(--line2);padding-top:8px}
 .oc-act button{height:44px;padding:0 8px;border-radius:8px;font-weight:500;font-size:14px;display:flex;align-items:center;gap:4px;color:var(--ink2)}
 .oc-act button:active,.oc-act button:hover{background:var(--raised)}
@@ -236,13 +240,13 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .empty-big{text-align:center;color:var(--mute);padding:64px 0;font-size:15px;line-height:1.8}
 
 /* inventory */
-.inv{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);
-  border-radius:12px;padding:8px 12px 8px 16px;margin-bottom:8px;min-height:64px}
+.inv-list{background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);border-radius:12px;padding:0 12px 0 16px}
+.inv{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;min-height:64px}
+.inv:last-child{border-bottom:0}
 .inv-name{text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0}
 .inv-name b{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
 .inv-name b svg{color:var(--mute)}
 .inv-name small{font-size:13px;color:var(--mute)}
-.inv.off{background:transparent}
 .inv.off .inv-name b{color:var(--mute)}
 .sw{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;font-weight:500;color:var(--mute);cursor:pointer;user-select:none}
 .sw input{display:none}
@@ -253,7 +257,7 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .sw em{font-style:normal;min-width:28px}
 .nostock{font-size:13px;color:var(--mute);padding:0 8px}
 @media (max-width:560px){
-  .inv{grid-template-columns:minmax(0,1fr) auto;row-gap:8px;padding:12px 12px 12px 16px}
+  .inv{grid-template-columns:minmax(0,1fr) auto;row-gap:8px;padding:12px 0}
   .inv .sw{grid-column:2;grid-row:1}
   .inv .step,.inv .nostock{grid-column:1/-1;justify-self:start}
 }
@@ -261,16 +265,14 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 /* closing */
 .cl{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}
 @media (max-width:900px){.cl{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);border-radius:16px;padding:16px}
+.card{background:var(--card);box-shadow:inset 0 0 0 1px var(--line2),0 1px 2px rgba(31,27,22,.05);border-radius:12px;padding:20px}
 .card h2{font-size:16px;font-weight:600;margin:0 0 12px;display:flex;align-items:center;gap:8px}
-.card h2 svg{color:var(--mute)}
 .frow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .frow:last-child{border-bottom:0}
 .flabel{display:flex;flex-direction:column;gap:2px}
 .flabel b{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;white-space:nowrap}
 .flabel small{font-size:12px;color:var(--mute)}
-.letter{width:20px;height:20px;border-radius:4px;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:500;font-family:var(--mono)}
-.letter.cash{background:var(--cash)} .letter.pastor{background:var(--pastor)} .letter.nf{background:var(--nf)} .letter.sys{background:var(--esp);font-family:inherit}
+.letter{min-width:14px;color:var(--mute);font-weight:600}
 .fval{font-size:18px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
 .money-in{display:flex;align-items:center;gap:2px;box-shadow:inset 0 0 0 1px var(--line2);border-radius:10px;background:#fff;padding:0 12px;height:44px}
 .money-in span{color:var(--mute)}
@@ -280,12 +282,12 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .money-in:focus-within{box-shadow:inset 0 0 0 1.5px var(--esp)}
 .cash-in-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .fill{font-size:12px;font-weight:500;color:var(--cash);text-decoration:underline;text-underline-offset:2px}
-.sum-row{background:var(--esp);color:#fff;border-radius:12px;padding:12px 16px;display:flex;align-items:baseline;justify-content:space-between;margin-top:12px}
-.sum-row span{color:#D3C6B5;font-size:14px}
-.sum-row b{font-family:var(--mono);font-size:24px;font-weight:600}
-.diff{display:flex;align-items:center;justify-content:space-between;padding:12px 4px 4px;font-weight:500}
-.diff b{font-family:var(--mono);font-size:20px;font-weight:600}
-.diff.ok b{color:var(--ink)}
+.sum-row{display:flex;align-items:baseline;justify-content:space-between;padding:16px 0 12px;border-top:1px solid var(--ink);margin-top:4px}
+.sum-row span{font-size:15px;font-weight:600}
+.sum-row b{font-size:26px;font-weight:600;line-height:1.15;border-bottom:3px double var(--ink)}
+.diff{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:12px 16px;border-radius:10px;background:var(--paper);font-weight:500}
+.diff b{font-size:20px;font-weight:600}
+.diff.ok b{color:var(--cash)}
 .diff.bad b{color:var(--red)}
 .diff small{display:block;font-size:12px;color:var(--mute);font-weight:400}
 .txt{width:100%;box-shadow:inset 0 0 0 1px var(--line2);border:0;border-radius:10px;background:#fff;height:44px;padding:0 12px;font-size:16px;outline:none}
@@ -298,13 +300,15 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .saved{font-size:13px;color:var(--mute);margin-top:12px;text-align:center}
 .saved.warn{color:var(--red)}
 .report{display:flex;flex-direction:column;gap:16px}
-.fin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-@media (max-width:560px){.fin{grid-template-columns:minmax(0,1fr)}}
-.fin-box{box-shadow:inset 0 0 0 1px var(--line);border-radius:12px;padding:12px 16px;background:var(--paper);display:flex;flex-direction:column;gap:4px}
-.fin-box .k{font-size:13px;color:var(--ink2)}
-.fin-box .v{font-family:var(--mono);font-size:24px;font-weight:600}
-.fin-box .sub{font-size:13px;color:var(--mute);line-height:1.6}
-.fin-box button{align-self:flex-start;margin-top:8px}
+.rep{display:flex;flex-direction:column;gap:8px;padding:16px 0;border-top:1px solid var(--line)}
+.rep:first-of-type{border-top:0;padding-top:4px}
+.rep-top{display:flex;align-items:center;gap:12px}
+.rep-top b{font-size:15px;font-weight:600}
+.rep-top small{display:block;font-size:13px;color:var(--mute);font-weight:400;margin-top:2px}
+.rep-top .btn{margin-left:auto}
+.rep-msg{margin:0;font-size:15px;line-height:1.75;white-space:pre-wrap;background:var(--paper);border-radius:8px;padding:12px 16px}
+.rep-msg.empty{color:var(--mute)}
+.rep-warn{font-size:13px;color:#8A4B06}
 .mtable{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .mtable th{color:var(--mute);font-weight:500;padding:8px;font-size:12px;line-height:1.3;text-align:right;border-bottom:1px solid var(--line2);white-space:nowrap}
 .mtable th:first-child{text-align:left}
@@ -313,7 +317,7 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .mtable tr.pick td{background:#FBF3DF}
 .mtable tbody tr{cursor:pointer}
 .mtable tbody tr:hover td{background:var(--paper)}
-.mtable tfoot td{font-weight:600;border-top:1px solid var(--esp);border-bottom:0}
+.mtable tfoot td{font-weight:600;border-top:3px double var(--ink);border-bottom:0}
 .mtable .bad{color:var(--red)}
 .mtable .pend{color:var(--mute);font-size:12px}
 .mcards{display:none}
@@ -328,8 +332,7 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .mc-top .r{margin-left:auto;font-weight:500;font-size:14px}
 .mc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:8px;font-size:12px;color:var(--mute)}
 .mc-grid b{display:block;color:var(--ink);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
-.mc.total{background:var(--esp);color:#fff;box-shadow:none}
-.mc.total .mc-grid{color:#CDBFAE}.mc.total .mc-grid b{color:#fff}
+.mc.total{background:none;box-shadow:none;border-radius:0;border-top:3px double var(--ink);padding:12px 4px}
 
 /* ---------- modal ---------- */
 .modal-bg{position:fixed;inset:0;background:rgba(20,14,10,.5);z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
@@ -344,12 +347,12 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .seg button{height:40px;padding:0 16px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--line2);background:#fff;font-weight:500;font-size:14px}
 .seg button.on{background:var(--esp);color:#fff;box-shadow:none}
 .done{text-align:center;padding:4px 0 0}
-.done .ok{width:56px;height:56px;border-radius:50%;background:var(--esp);color:var(--lime);display:grid;place-items:center;margin:0 auto 12px}
+.done .ok{width:56px;height:56px;border-radius:50%;background:var(--esp);color:var(--crema);display:grid;place-items:center;margin:0 auto 12px}
 .done .no{font-size:14px;color:var(--ink2)}
-.done .no b{font-family:var(--mono);font-weight:600;color:var(--ink)}
-.done .amt{font-family:var(--mono);font-size:40px;font-weight:600;margin:4px 0}
+.done .no b{font-weight:600;color:var(--ink)}
+.done .amt{font-size:40px;font-weight:600;margin:4px 0}
 .done .chg{display:inline-flex;align-items:baseline;gap:8px;margin-top:8px;background:#E6F1E9;color:var(--cash);border-radius:12px;padding:8px 16px;font-weight:500;font-size:15px}
-.done .chg b{font-family:var(--mono);font-size:28px;font-weight:600}
+.done .chg b{font-size:28px;font-weight:600}
 .pv{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06),inset 0 0 0 1px var(--line);border-radius:4px;padding:16px 0;margin:12px auto 0;width:100%;max-width:300px}
 .pv img{display:block;width:100%;image-rendering:auto}
 .bt-state{display:flex;align-items:center;gap:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--line2);border-radius:12px;padding:12px 16px;margin:12px 0}
@@ -367,7 +370,7 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .toast.act{pointer-events:auto;display:flex;align-items:center;gap:16px;padding:8px 8px 8px 20px}
-.toast .undo{height:40px;padding:0 16px;border-radius:8px;background:rgba(255,255,255,.12);color:var(--lime);font-weight:600}
+.toast .undo{height:40px;padding:0 16px;border-radius:8px;background:rgba(255,255,255,.12);color:var(--crema);font-weight:600}
 #printArea{display:none}
 @media print{
   @page{size:58mm auto;margin:0}
@@ -547,7 +550,7 @@ function soldMap(d) {
 /* ======================= 畫面 ======================= */
 const TABS = [['order','coffee','點餐'],['orders','receipt','訂單'],['inv','box','庫存'],['close','clip','結帳表']];
 function renderTabs() {
-  $('#tabs').innerHTML = TABS.map(([k, icn, t]) => `<button class="tab ${ui.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}">${ic(icn, 18)}<span>${t}</span></button>`).join('');
+  $('#tabs').innerHTML = TABS.map(([k, icn, t]) => `<button class="tab ${ui.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}"><span>${t}</span></button>`).join('');
 }
 function paintChip() {
   const ok = !!(BT.ch);
@@ -578,8 +581,8 @@ function viewOrder() {
   const st = dayStats(today());
   const groups = groupList().map(g => [g, db.items.filter(i => i.group === g && i.active)]).filter(([, its]) => its.length);
   if (ui.cat >= groups.length) ui.cat = 0;
-  const cats = groups.map(([g, its], k) => `<button class="cat ${k === ui.cat ? 'on' : ''}" data-act="jump" data-k="${k}">${esc(gLabel(g))}<small>${its.length}</small></button>`).join('');
-  const menu = groups.map(([g, its], k) => `<div class="grp" id="g-${k}"><b>${esc(gLabel(g))}</b><span>${its.length} 項</span></div><div class="grid">${its.map(tile).join('')}</div>`).join('')
+  const cats = groups.map(([g, its], k) => `<button class="cat ${k === ui.cat ? 'on' : ''}" data-act="jump" data-k="${k}">${esc(gLabel(g))}</button>`).join('');
+  const menu = groups.map(([g, its], k) => `<div class="grp" id="g-${k}"><b>${esc(gLabel(g))}</b></div><div class="grid">${its.map(tile).join('')}</div>`).join('')
     || `<div class="empty-big">還沒有上架的品項<br>到「庫存」新增或上架</div>`;
   const n = cartCount(), total = cartTotal();
   return `<div class="pos">
@@ -617,10 +620,10 @@ function ticketHTML() {
       <div class="ln-ctl">
         <div class="step"><button data-act="dec" data-i="${idx}" aria-label="減少">${ic('minus', 18, 2)}</button><span class="num">${l.qty}</span><button data-act="inc" data-i="${idx}" aria-label="增加">${ic('plus', 18, 2)}</button></div>
         <span class="unit">單價 ${money(l.price)}</span>
-        <button class="ln-del" data-act="del" data-i="${idx}">${ic('trash', 16)}刪除</button>
+        <button class="ln-del" data-act="del" data-i="${idx}">刪除</button>
       </div>
     </div>`;
-  }).join('') : `<div class="tk-empty">點${matchMedia('(max-width:699px)').matches ? '上面' : '左邊'}的品項加入這張單<br>點錯了，每一項都可以單獨刪除</div>`;
+  }).join('') : `<div class="tk-empty">點${matchMedia('(max-width:699px)').matches ? '上面' : '左邊'}的品項加入這張單</div>`;
 
   let payExtra = '';
   if (ui.pay === 'nf') {
@@ -638,7 +641,7 @@ function ticketHTML() {
   }
   const ready = ui.cart.length && ui.dine;
   const goText = !ui.cart.length ? '結帳' : !ui.dine ? '先選內用或外帶' : (ed ? '儲存修改' : '結帳');
-  return `${ed ? `<div class="editing-bar">${ic('pencil', 16)}正在修改 #${ed.no}<button data-act="cancelEdit">取消修改</button></div>` : ''}
+  return `${ed ? `<div class="editing-bar">正在修改 #${ed.no}<button data-act="cancelEdit">取消修改</button></div>` : ''}
     <div class="receipt">
       <div class="tk-head">
         <div class="tk-title"><b>${ed ? '修改訂單' : '這張單'}</b><span>#${ed ? ed.no : nextNo(today())} · ${n} 件</span></div>
@@ -653,9 +656,9 @@ function ticketHTML() {
       <div class="fld"><div class="fld-l">內用還是外帶${ui.cart.length && !ui.dine ? '<span class="need">必選</span>' : ''}</div>
         <div class="seg2">${Object.entries(DINE).map(([k, t]) => `<button class="${ui.dine === k ? 'on' : ''}" data-act="dine" data-v="${k}">${t}</button>`).join('')}</div></div>
       <div class="fld"><div class="fld-l">付款方式</div>
-        <div class="pay3">${Object.entries(PAY).map(([k, p]) => `<button class="payb ${k} ${ui.pay === k ? 'on' : ''}" data-act="pay" data-pay="${k}"><i>${p.k}</i>${p.label}</button>`).join('')}</div></div>
+        <div class="pay3">${Object.entries(PAY).map(([k, p]) => `<button class="payb ${k} ${ui.pay === k ? 'on' : ''}" data-act="pay" data-pay="${k}"><i></i>${p.label}</button>`).join('')}</div></div>
       ${payExtra}
-      <button class="go" data-act="checkout" ${ready ? '' : 'disabled'}>${ready ? ic('check', 20, 2) : ''}${goText}</button>
+      <button class="go" data-act="checkout" ${ready ? '' : 'disabled'}>${goText}</button>
     </div>`;
 }
 
@@ -671,15 +674,15 @@ function viewOrders() {
   const d = ui.ordDate, os = dayOrders(d).slice().reverse(), st = dayStats(d);
   const cards = os.map(o => `<div class="oc ${o.voided ? 'void' : ''}">
     <div class="oc-top"><span class="oc-no">#${o.no}</span><span class="oc-time">${hm(o.time)}</span>
-      ${o.dine ? `<span class="tag dine">${DINE[o.dine]}</span>` : ''}<span class="tag ${o.pay}">${PAY[o.pay].label}${o.pay === 'nf' ? ' ' + o.people + '人' : ''}</span>
+      <span class="sp" style="flex:1"></span>${o.dine ? `<span class="tag dine">${DINE[o.dine]}</span>` : ''}<span class="tag ${o.pay}">${PAY[o.pay].label}${o.pay === 'nf' ? ' ' + o.people + '人' : ''}</span>
       ${o.voided ? '<span class="voidtag">已作廢</span>' : ''}
-      <span class="oc-amt money">${money(o.total)}</span></div>
-    <div class="oc-items">${o.lines.map(l => esc(l.name) + ' ×' + l.qty).join('、')}</div>
+      </div>
+    <div class="oc-mid"><div class="oc-items">${o.lines.map(l => esc(l.name) + ' ×' + l.qty).join('、')}</div><span class="oc-amt money">${money(o.total)}</span></div>
     <div class="oc-act">
-      ${o.voided ? `<button data-act="restoreOrder" data-id="${o.id}">${ic('undo', 17)}恢復</button>` :
-      `<button data-act="printOrder" data-id="${o.id}">${ic('printer', 17)}列印</button>
-       <button data-act="editOrder" data-id="${o.id}">${ic('pencil', 17)}修改</button>
-       <button class="r" data-act="voidOrder" data-id="${o.id}">${ic('ban', 17)}作廢</button>`}
+      ${o.voided ? `<button data-act="restoreOrder" data-id="${o.id}">恢復</button>` :
+      `<button data-act="printOrder" data-id="${o.id}">列印</button>
+       <button data-act="editOrder" data-id="${o.id}">修改</button>
+       <button class="r" data-act="voidOrder" data-id="${o.id}">作廢</button>`}
     </div></div>`).join('');
   return `<div class="page">
     <div class="ph"><h1>訂單</h1>${dateNav('od', d)}</div>
@@ -696,19 +699,19 @@ function viewInv() {
   const secs = groupList().map(g => {
     const its = db.items.filter(i => i.group === g);
     if (!its.length) return '';
-    return `<div class="grp"><b>${esc(gLabel(g))}</b><span>${its.length} 項</span></div>` + its.map(i => `
+    return `<div class="grp"><b>${esc(gLabel(g))}</b></div><div class="inv-list">` + its.map(i => `
       <div class="inv ${i.active ? '' : 'off'}">
         <button class="inv-name" data-act="invEdit" data-id="${i.id}"><b>${esc(i.name)}${ic('pencil', 14)}</b>
           <small>${money(i.price)}・今天賣出 ${(sold[i.id] || {}).qty || 0} 個</small></button>
         ${i.track ? `<div class="step"><button data-act="stock" data-id="${i.id}" data-d="-1" aria-label="減少">${ic('minus', 18, 2)}</button><input class="num ${i.stock <= 3 ? 'low' : ''}" data-stock="${i.id}" value="${i.stock}" inputmode="numeric" size="1"><button data-act="stock" data-id="${i.id}" data-d="1" aria-label="增加">${ic('plus', 18, 2)}</button></div>`
                   : `<span class="nostock">不計庫存</span>`}
         <label class="sw"><input type="checkbox" data-active="${i.id}" ${i.active ? 'checked' : ''}><span></span><em>${i.active ? '上架' : '下架'}</em></label>
-      </div>`).join('');
+      </div>`).join('') + '</div>';
   }).join('');
   return `<div class="page" style="max-width:760px">
-    <div class="ph"><h1>庫存</h1><span class="sp"></span><button class="btn" data-act="invNew">${ic('plus', 18, 2)}新增品項</button></div>
+    <div class="ph"><h1>庫存</h1><span class="sp"></span><button class="btn" data-act="invNew">新增品項</button></div>
     ${lows.length ? `<div class="alert">快賣完了：${lows.map(i => esc(i.name) + ' 剩 ' + i.stock).join('、')}</div>` : ''}
-    <p class="muted" style="margin:0 0 4px;font-size:14px;font-weight:600">結帳時會自動扣庫存，作廢訂單會加回來。進貨或盤點時直接改數字。</p>
+    <p class="muted" style="margin:0 0 4px;font-size:14px">結帳時會自動扣庫存，作廢訂單會加回來。進貨或盤點時直接改數字。</p>
     ${secs}
   </div>`;
 }
@@ -756,8 +759,10 @@ function monthRows(m) {
   db.orders.forEach(o => { if (o.date.startsWith(m) && !o.voided) dates.add(o.date); });
   return [...dates].sort().map(d => {
     const r = db.closings[d];
-    if (r) { const abc = toInt(r.cash) + toInt(r.pastor) + toInt(r.nfAmount); return { d, saved: true, cash: toInt(r.cash), pastor: toInt(r.pastor), nfPeople: toInt(r.nfPeople), nfAmount: toInt(r.nfAmount), abc, system: toInt(r.system), diff: abc - toInt(r.system), cashier: r.cashier, checker: r.checker }; }
     const st = dayStats(d);
+    if (r) { const abc = toInt(r.cash) + toInt(r.pastor) + toInt(r.nfAmount);
+      const stale = !!r.savedAt && st.count > 0 && (toInt(r.system) !== st.system || toInt(r.pastor) !== st.pastor || toInt(r.nfAmount) !== st.nf || toInt(r.nfPeople) !== st.nfPeople);
+      return { d, saved: true, stale, cash: toInt(r.cash), pastor: toInt(r.pastor), nfPeople: toInt(r.nfPeople), nfAmount: toInt(r.nfAmount), abc, system: toInt(r.system), diff: abc - toInt(r.system), cashier: r.cashier, checker: r.checker }; }
     return { d, saved: false, cash: null, pastor: st.pastor, nfPeople: st.nfPeople, nfAmount: st.nf, abc: null, system: st.system, diff: null };
   });
 }
@@ -769,62 +774,73 @@ function monthSum(rows) {
 function viewClose() {
   if (!ui.cl || ui.cl.date !== ui.clDate) loadCl(ui.clDate);
   const c = ui.cl, d = c.date, r = db.closings[d], { abc, diff } = clCalc();
-  const stale = r && c.auto && r.savedAt && (toInt(r.system) !== c.st.system || toInt(r.pastor) !== c.st.pastor || toInt(r.nfAmount) !== c.st.nf);
+  const stale = r && c.auto && r.savedAt && (toInt(r.system) !== c.st.system || toInt(r.pastor) !== c.st.pastor || toInt(r.nfAmount) !== c.st.nf || toInt(r.nfPeople) !== c.st.nfPeople);
   const autoOrIn = (f, val, sm) => c.auto ? `<div class="fval money">${f === 'nfPeople' ? val + ' 人' : money(val)}</div>`
     : `<div class="money-in ${sm ? 'sm' : ''}">${f === 'nfPeople' ? '' : '<span>$</span>'}<input data-cl="${f}" value="${esc(val)}" inputmode="numeric" size="1">${f === 'nfPeople' ? '<span>人</span>' : ''}</div>`;
   const left = `<div class="card">
-    <div class="ph" style="margin:0 0 6px">${dateNav('cd', d)}</div>
-    <div class="frow"><div class="flabel"><b><span class="letter sys">系</span>系統出單總額</b><small>${c.auto ? `${c.st.count} 筆訂單自動加總 · 內用 ${c.st.dineIn} · 外帶 ${c.st.dineOut}` : '這天沒有系統訂單，可手動填'}</small></div>${autoOrIn('system', c.system)}</div>
-    <div class="frow"><div class="flabel"><b><span class="letter cash">A</span>現金總額</b><small>數完收銀機的現金後填入${c.auto ? `・系統現金 ${money(c.st.cash)}` : ''}</small></div>
+    <div class="ph" style="margin:0 0 8px">${dateNav('cd', d)}</div>
+    <div class="frow"><div class="flabel"><b><span class="letter">A</span>現金總額</b><small>數完收銀機的現金後填入${c.auto ? `・系統算的現金 ${money(c.st.cash)}` : ''}</small></div>
       <div class="cash-in-wrap"><div class="money-in"><span>$</span><input data-cl="cash" value="${esc(c.cash)}" inputmode="numeric" size="1" placeholder="0"></div>
-      ${c.auto ? `<button class="fill" data-act="clFill">帶入系統現金 ${money(c.st.cash)}</button>` : ''}</div></div>
-    <div class="frow"><div class="flabel"><b><span class="letter pastor">B</span>牧者接待</b><small>月底跟財務回報</small></div>${autoOrIn('pastor', c.pastor)}</div>
-    <div class="frow"><div class="flabel"><b><span class="letter nf">C</span>新朋友</b><small>月底跟財務回報</small></div>
+      ${c.auto ? `<button class="fill" data-act="clFill">帶入 ${money(c.st.cash)}</button>` : ''}</div></div>
+    <div class="frow"><div class="flabel"><b><span class="letter">B</span>牧者接待</b><small>月底跟財務回報</small></div>${autoOrIn('pastor', c.pastor)}</div>
+    <div class="frow"><div class="flabel"><b><span class="letter">C</span>新朋友</b><small>月底跟財務回報</small></div>
       <div style="display:flex;gap:8px;align-items:center">${autoOrIn('nfPeople', c.nfPeople, true)}${autoOrIn('nfAmount', c.nfAmount)}</div></div>
     <div class="sum-row"><span>A+B+C 營業總額</span><b class="money" id="clAbc">${money(abc)}</b></div>
+    <div class="frow" style="border-bottom:0"><div class="flabel"><b>系統出單總額</b><small>${c.auto ? `${c.st.count} 筆訂單自動加總・內用 ${c.st.dineIn}・外帶 ${c.st.dineOut}` : '這天沒有系統訂單，可手動填'}</small></div>${autoOrIn('system', c.system)}</div>
     <div class="diff ${diff === 0 ? 'ok' : 'bad'}" id="clDiff">${diffHTML(diff)}</div>
-    <label class="lbl">收銀同工</label><input class="txt" data-cl="cashier" value="${esc(c.cashier)}" size="1">
-    <label class="lbl">備註</label><input class="txt" data-cl="note" value="${esc(c.note)}" size="1">
-    <div class="acts"><button class="btn" data-act="clSave">${ic('save', 18)}儲存結帳</button><button class="btn ghost" data-act="clPrint">${ic('printer', 18)}列印結帳單</button></div>
-    <div class="saved ${stale ? 'warn' : ''}">${stale ? '儲存後訂單有變動，請重新儲存' : r && r.savedAt ? '已儲存 ' + md(r.savedAt.slice(0, 10)) + ' ' + hm(r.savedAt) : r ? '紙本補登資料' : '這天還沒結帳'}</div>
+    <div class="two"><div><label class="lbl">收銀同工</label><input class="txt" data-cl="cashier" value="${esc(c.cashier)}" size="1"></div>
+      <div><label class="lbl">備註</label><input class="txt" data-cl="note" value="${esc(c.note)}" size="1"></div></div>
+    <div class="acts"><button class="btn" data-act="clSave">儲存結帳</button><button class="btn ghost" data-act="clPrint">列印結帳單</button></div>
+    <div class="saved ${stale ? 'warn' : ''}">${stale ? '儲存後訂單有變動，請重新儲存' : r && r.savedAt ? '已儲存 ' + md(ymd(new Date(r.savedAt))) + ' ' + hm(r.savedAt) : r ? '紙本補登資料' : '這天還沒結帳'}</div>
   </div>`;
 
   const m = ui.month, rows = monthRows(m), s = monthSum(rows);
   const [yy, mm] = m.split('-');
-  const weekCash = r ? toInt(r.cash) : null;
+  const wk = weekText(d), open = rows.filter(x => !x.saved), stales = rows.filter(x => x.stale);
   const table = `<table class="mtable"><thead><tr><th>日期</th><th>A 現金</th><th>B 牧者</th><th>C 新朋友</th><th>A+B+C</th><th>系統出單</th><th>差異</th><th>收銀同工</th></tr></thead><tbody>
     ${rows.map(x => `<tr class="${x.d === d ? 'pick' : ''}" data-act="clPick" data-d="${x.d}"><td>${md(x.d)}</td>
       <td class="money">${x.saved ? money(x.cash) : '<span class="pend">未結帳</span>'}</td><td class="money">${money(x.pastor)}</td>
       <td class="money">${x.nfPeople} 人 ${money(x.nfAmount)}</td><td class="money">${x.saved ? money(x.abc) : '—'}</td><td class="money">${money(x.system)}</td>
-      <td class="money ${x.diff ? 'bad' : ''}">${x.saved ? money(x.diff) : '—'}</td><td style="font-size:13px">${esc(x.cashier || '')}</td></tr>`).join('')
+      <td class="money ${x.diff ? 'bad' : ''}">${x.saved ? signed(x.diff) : '—'}</td><td style="font-size:13px">${x.stale ? '<span class="bad">要重存</span>' : esc(x.cashier || '')}</td></tr>`).join('')
       || `<tr><td colspan="8" style="text-align:center;color:var(--mute);padding:24px">這個月還沒有資料</td></tr>`}
-    </tbody>${rows.length ? `<tfoot><tr><td>合計</td><td class="money">${money(s.cash)}</td><td class="money">${money(s.pastor)}</td><td class="money">${s.nfPeople} 人 ${money(s.nfAmount)}</td><td class="money">${money(s.abc)}</td><td class="money">${money(s.system)}</td><td class="money ${s.diff ? 'bad' : ''}">${money(s.diff)}</td><td></td></tr></tfoot>` : ''}</table>`;
+    </tbody>${rows.length ? `<tfoot><tr><td>合計</td><td class="money">${money(s.cash)}</td><td class="money">${money(s.pastor)}</td><td class="money">${s.nfPeople} 人 ${money(s.nfAmount)}</td><td class="money">${money(s.abc)}</td><td class="money">${money(s.system)}</td><td class="money ${s.diff ? 'bad' : ''}">${signed(s.diff)}</td><td></td></tr></tfoot>` : ''}</table>`;
   const cards = `<div class="mcards">${rows.map(x => `<button class="mc ${x.d === d ? 'pick' : ''}" data-act="clPick" data-d="${x.d}">
-      <div class="mc-top"><b>${md(x.d)}</b><span class="muted" style="font-size:13px;font-weight:700">${wd(x.d)}</span><span class="r ${x.diff ? 'low' : ''}">${x.saved ? '差異 ' + money(x.diff) : '未結帳'}</span></div>
+      <div class="mc-top"><b>${md(x.d)}</b><span class="muted" style="font-size:13px">${wd(x.d)}</span><span class="r ${x.diff || x.stale ? 'low' : ''}">${x.stale ? '要重存' : x.saved ? '差異 ' + signed(x.diff) : '未結帳'}</span></div>
       <div class="mc-grid"><span>A 現金<b class="money">${x.saved ? money(x.cash) : '—'}</b></span><span>B 牧者<b class="money">${money(x.pastor)}</b></span><span>C 新朋友<b class="money">${x.nfPeople}人 ${money(x.nfAmount)}</b></span></div></button>`).join('')}
     ${rows.length ? `<div class="mc total"><div class="mc-top"><b>${+mm} 月合計</b><span class="r">系統 ${money(s.system)}</span></div>
       <div class="mc-grid"><span>A 現金<b class="money">${money(s.cash)}</b></span><span>B 牧者<b class="money">${money(s.pastor)}</b></span><span>C 新朋友<b class="money">${s.nfPeople}人 ${money(s.nfAmount)}</b></span></div></div>` : '<div class="empty-big" style="padding:24px">這個月還沒有資料</div>'}</div>`;
 
   const right = `<div class="report">
-    <div class="card"><h2>${ic('receipt', 19)}跟財務回報</h2>
-      <div class="fin">
-        <div class="fin-box"><span class="k">每週回報・${md(d)} 現金總額（A）</span><span class="v money">${weekCash !== null ? money(weekCash) : '—'}</span>
-          <span class="sub">${weekCash !== null ? '這天已結帳' : '這天還沒儲存結帳'}</span>
-          <button class="btn ghost sm" data-act="copyWeek" ${weekCash === null ? 'disabled style="opacity:.5"' : ''}>${ic('copy', 16)}複製回報文字</button></div>
-        <div class="fin-box"><span class="k">月底回報・${+mm} 月牧者＋新朋友（B＋C）</span><span class="v money">${money(s.pastor + s.nfAmount)}</span>
-          <span class="sub">牧者接待 ${money(s.pastor)}<br>新朋友 ${s.nfPeople} 人 ${money(s.nfAmount)}</span>
-          <button class="btn ghost sm" data-act="copyMonth">${ic('copy', 16)}複製回報文字</button></div>
-      </div></div>
+    <div class="card"><h2>跟財務回報</h2>
+      <div class="rep"><div class="rep-top"><div><b>每週・現金</b><small>${md(d)} ${wd(d)}</small></div>
+          <button class="btn ghost sm" data-act="copyWeek" ${wk ? '' : 'disabled style="opacity:.5"'}>複製</button></div>
+        <p class="rep-msg ${wk ? '' : 'empty'}">${wk ? esc(wk) : '這天還沒儲存結帳，存好後這裡會出現回報文字'}</p></div>
+      <div class="rep"><div class="rep-top"><div><b>月底・牧者接待＋新朋友</b><small>${yy} 年 ${+mm} 月</small></div>
+          <button class="btn ghost sm" data-act="copyMonth">複製</button></div>
+        <p class="rep-msg">${esc(monthText(m))}</p>
+        ${open.length ? `<div class="rep-warn">${open.map(x => md(x.d)).join('、')} 還沒儲存結帳，數字可能還會變</div>` : ''}
+        ${stales.length ? `<div class="rep-warn">${stales.map(x => md(x.d)).join('、')} 結帳後訂單有變動，請點那一天重新儲存</div>` : ''}</div>
+    </div>
     <div class="card">
-      <div class="ph" style="margin:0 0 10px"><h2 style="margin:0">${yy} 年 ${+mm} 月結帳表</h2><span class="sp"></span>
+      <div class="ph" style="margin:0 0 12px"><h2 style="margin:0">${yy} 年 ${+mm} 月結帳表</h2><span class="sp"></span>
         <div class="datenav"><button data-act="mo" data-d="-1" aria-label="上個月">${ic('left')}</button><div class="d" style="min-width:70px">${+mm} 月</div><button data-act="mo" data-d="1" aria-label="下個月">${ic('right')}</button></div>
-        <button class="btn ghost sm" data-act="moPrint">${ic('printer', 16)}列印月報</button></div>
+        <button class="btn ghost sm" data-act="moPrint">列印月報</button></div>
       ${table}${cards}
     </div></div>`;
   return `<div class="page"><div class="ph"><h1>結帳表</h1></div><div class="cl">${left}${right}</div></div>`;
 }
+const signed = n => (n > 0 ? '+' : '') + money(n);
 function diffHTML(diff) {
-  return `<div><span>差異金額</span><small>(A+B+C) − 系統出單總額</small></div><b class="money">${diff === 0 ? '0　剛好' : (diff > 0 ? '+' : '') + money(diff)}</b>`;
+  const say = diff === 0 ? '對得上' : diff > 0 ? `多了 ${money(diff)}` : `少了 ${money(-diff)}`;
+  return `<div><span>${diff === 0 ? '跟系統出單對得上' : '跟系統出單有差'}</span><small>(A+B+C) − 系統出單總額</small></div><b class="money">${say}</b>`;
+}
+function weekText(d) {
+  const r = db.closings[d];
+  return r ? `LIFE CAFÉ ${md(d)}（${wd(d).slice(1)}）現金總額 ${money(r.cash)}` : '';
+}
+function monthText(m) {
+  const s = monthSum(monthRows(m));
+  return `LIFE CAFÉ ${+m.split('-')[1]} 月牧者接待＋新朋友\n牧者接待 ${money(s.pastor)}\n新朋友 ${s.nfPeople} 人 ${money(s.nfAmount)}\n合計 ${money(s.pastor + s.nfAmount)}`;
 }
 
 /* ----- 分類跳轉 ----- */
@@ -921,11 +937,8 @@ const ACT = {
   },
   clPrint: () => printClosing(),
   moPrint: () => printMonth(),
-  copyWeek: () => { const r = db.closings[ui.clDate]; if (!r) return; copy(`LIFE CAFÉ ${md(ui.clDate)}（${wd(ui.clDate).slice(1)}）現金總額 ${money(r.cash)}`); },
-  copyMonth: () => {
-    const s = monthSum(monthRows(ui.month)), m = +ui.month.split('-')[1];
-    copy(`LIFE CAFÉ ${m} 月牧者接待＋新朋友\n牧者接待 ${money(s.pastor)}\n新朋友 ${s.nfPeople} 人 ${money(s.nfAmount)}\n合計 ${money(s.pastor + s.nfAmount)}`);
-  },
+  copyWeek: () => { const t = weekText(ui.clDate); if (t) copy(t); },
+  copyMonth: () => copy(monthText(ui.month)),
   settings: () => openModal(settingsModal()),
   btConnect: async () => { try { await btConnect(); openModal(settingsModal()); toast('已連上 ' + (BT.name || '印表機')); } catch (e) { btErr(e); } },
   btOff: () => { try { BT.device && BT.device.gatt.disconnect(); } catch (e) {} BT.ch = null; BT.device = null; paintChip(); openModal(settingsModal()); },
@@ -951,8 +964,8 @@ document.addEventListener('input', e => {
   if (t.dataset.cl !== undefined && ui.cl) {
     ui.cl[t.dataset.cl] = t.value;
     const { abc, diff } = clCalc();
-    $('#clAbc').textContent = money(abc);
-    const el = $('#clDiff'); el.className = 'diff ' + (diff === 0 ? 'ok' : 'bad'); el.innerHTML = diffHTML(diff);
+    const sum = $('#clAbc'); if (sum) sum.textContent = money(abc);
+    const el = $('#clDiff'); if (el) { el.className = 'diff ' + (diff === 0 ? 'ok' : 'bad'); el.innerHTML = diffHTML(diff); }
   }
   if (t.dataset.tender !== undefined) {
     const digits = t.value.replace(/\D/g, '');
@@ -1002,7 +1015,9 @@ function checkout() {
   if (ui.editing) {
     o = db.orders.find(o => o.id === ui.editing);
     stockApply(o.lines, +1); stockApply(lines, -1);
-    Object.assign(o, { lines, total, pay: ui.pay, dine: ui.dine, people: ui.pay === 'nf' ? ui.people : 0, editedAt: new Date().toISOString() });
+    // 修改後的收現：這次有輸入就用新的；沒輸入時，原本收的錢還夠才保留，不然不印找零
+    const tendered = ui.pay !== 'cash' ? null : ui.tendered >= total ? ui.tendered : o.tendered >= total ? o.tendered : null;
+    Object.assign(o, { lines, total, pay: ui.pay, dine: ui.dine, people: ui.pay === 'nf' ? ui.people : 0, tendered, editedAt: new Date().toISOString() });
   } else {
     const d = today();
     o = { id: uid(), no: nextNo(d), date: d, time: new Date().toISOString(), lines, total, pay: ui.pay, dine: ui.dine, people: ui.pay === 'nf' ? ui.people : 0,
@@ -1019,7 +1034,7 @@ function checkout() {
     <div class="no"><b>#${o.no}</b> · ${DINE[o.dine]} · ${PAY[o.pay].label}${o.pay === 'nf' ? ' ' + o.people + ' 人' : ''}${wasEdit ? ' · 已修改' : ''}</div>
     <div class="amt money">${money(total)}</div>
     ${chg !== null ? `<div class="chg">找零<b class="money">${money(chg)}</b></div>` : ''}
-    <div class="mfoot"><button class="btn ghost" data-act="printOrder" data-id="${o.id}">${ic('printer', 18)}列印明細</button><button class="btn" data-act="nextOrder">${wasEdit ? '好' : '下一單'}</button></div></div>`);
+    <div class="mfoot"><button class="btn ghost" data-act="printOrder" data-id="${o.id}">列印明細</button><button class="btn" data-act="nextOrder">${wasEdit ? '好' : '下一單'}</button></div></div>`);
   if (!wasEdit && db.settings.autoPrint && BT.ch) printOrder(o, { drawer: db.settings.drawer && pay === 'cash' });
   else if (!wasEdit && db.settings.drawer && pay === 'cash' && BT.ch) btSend(new Uint8Array([0x1b, 0x40, 0x1b, 0x70, 0, 25, 250])).catch(() => {});
 }
@@ -1190,7 +1205,7 @@ function showPreview(cv) {
   const bt = !!navigator.bluetooth;
   openModal(`<h3>列印預覽</h3><p class="muted" style="font-size:14px">${bt ? '還沒連上印表機。連上後，之後會直接印出來。' : '這個瀏覽器不能直接連藍牙印表機（iPhone 的 Safari 不支援）。可以先用系統列印，或看「印表機」設定的說明。'}</p>
     <div class="pv"><img src="${cv.toDataURL()}" alt="明細預覽"></div>
-    <div class="mfoot">${bt ? `<button class="btn" data-act="pvBt">${ic('bt', 18)}連接印表機並列印</button>` : ''}<button class="btn ghost" data-act="pvSys">${ic('printer', 18)}系統列印</button></div>
+    <div class="mfoot">${bt ? `<button class="btn" data-act="pvBt">連接印表機並列印</button>` : ''}<button class="btn ghost" data-act="pvSys">系統列印</button></div>
     <div class="mfoot" style="margin-top:8px"><button class="btn ghost" data-act="closeModal">關閉</button></div>`);
 }
 function sysPrint(cv) {
@@ -1215,7 +1230,7 @@ function printOrder(o, opt) {
   // 給出餐的人看：品項 ×數量，後面每一份一個小格子，出一份勾一格
   o.lines.forEach(l => rows.push({ t: 'item', l: l.name, q: l.qty, r: money(l.price * l.qty) }));
   rows.push({ t: 'hr' }, { t: 'big', l: '合計', r: money(o.total) });
-  if (o.pay === 'cash' && o.tendered) rows.push({ t: 'lr', l: '收現', r: money(o.tendered) }, { t: 'lr', l: '找零', r: money(o.tendered - o.total) });
+  if (o.pay === 'cash' && o.tendered && o.tendered >= o.total) rows.push({ t: 'lr', l: '收現', r: money(o.tendered) }, { t: 'lr', l: '找零', r: money(o.tendered - o.total) });
   if (o.editedAt) rows.push({ t: 'text', s: '（此單已修改 ' + dt(o.editedAt).slice(11) + '）', z: 18 });
   if (db.settings.footer) rows.push({ t: 'gap', h: 8 }, { t: 'center', s: db.settings.footer, z: 20 });
   printSlip(rows, opt);
@@ -1259,8 +1274,8 @@ function settingsModal() {
   const sw = (k, t, s) => `<div class="setrow"><div>${t}<small>${s}</small></div><label class="sw"><input type="checkbox" ${db.settings[k] ? 'checked' : ''} data-act="setToggle" data-k="${k}"><span></span></label></div>`;
   return `<h3>印表機與設定</h3>
     <div class="bt-state ${ok ? 'ok' : ''}"><span class="dot"></span><div><b>${ok ? esc(BT.name) + ' 已連線' : '尚未連線'}</b><small>Xprinter XP-D58IIIL・58mm 感熱紙</small></div></div>
-    ${bt ? `<div class="mfoot" style="margin-top:0">${ok ? `<button class="btn ghost" data-act="btOff">中斷連線</button><button class="btn" data-act="btTest">${ic('printer', 18)}測試列印</button>`
-      : `<button class="btn" data-act="btConnect">${ic('bt', 18)}連接藍牙印表機</button>`}</div>
+    ${bt ? `<div class="mfoot" style="margin-top:0">${ok ? `<button class="btn ghost" data-act="btOff">中斷連線</button><button class="btn" data-act="btTest">測試列印</button>`
+      : `<button class="btn" data-act="btConnect">連接藍牙印表機</button>`}</div>
       ${!ok && last ? `<p class="muted" style="font-size:13px">上次用的是「${esc(last)}」，跳出清單時選它。</p>` : ''}`
     : `<div class="note"><b>這個瀏覽器不能直接連藍牙印表機。</b><br>iPad／iPhone 要用「Bluefy」App 打開這個網址才能連印表機（Safari 和加到主畫面的網頁都不行）。<br>電腦或 Android：用 Chrome 打開。</div>`}
     <div class="sec-t">列印</div>
@@ -1271,7 +1286,7 @@ function settingsModal() {
     ${cloudSettingsHTML()}
     <div class="sec-t">資料備份</div>
     <p class="muted" style="font-size:13px;margin:4px 0 0;line-height:1.6">登入後資料會自動存到雲端；這裡可以另外下載一份檔案留底。</p>
-    <div class="mfoot" style="margin-top:10px"><button class="btn ghost" data-act="exportData">${ic('download', 18)}下載備份</button><button class="btn ghost" data-act="importData">${ic('upload', 18)}匯入備份</button></div>
+    <div class="mfoot" style="margin-top:10px"><button class="btn ghost" data-act="exportData">下載備份</button><button class="btn ghost" data-act="importData">匯入備份</button></div>
     <div class="mfoot"><button class="btn" data-act="closeModal">完成</button></div>`;
 }
 document.addEventListener('click', e => { const t = e.target; if (t.matches('input[type=checkbox][data-act]')) { /* handled by ACT; keep native toggle */ } }, true);
