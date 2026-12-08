@@ -582,6 +582,7 @@ function viewOrder() {
   </div>
   <div class="cartbar ${n ? '' : 'empty'}"><button data-act="openSheet"><span class="n">${n}</span><span>${n ? '查看這張單' : '還沒點餐'}</span><b class="money">${money(total)}</b></button></div>`;
 }
+const TENDER_MAX = 1000;   // 收現金額上限（防呆）
 function changeHTML(total) {
   const t = ui.tendered;
   if (!t) return '';
@@ -619,7 +620,7 @@ function ticketHTML() {
       <div class="payrow">收現
         <div class="tend">${opts.map(v => `<button class="${ui.tendered === v ? 'on' : ''}" data-act="tender" data-v="${v}">${v === total ? '剛好' : money(v)}</button>`).join('')}</div></div>
       <div class="payrow">
-        <label class="money-in tin ${custom ? 'on' : ''}"><span>$</span><input data-tender value="${custom}" inputmode="numeric" enterkeyhint="done" placeholder="輸入收到的金額" size="1" aria-label="收到的現金"></label>
+        <label class="money-in tin ${custom ? 'on' : ''}"><span>$</span><input data-tender value="${custom}" inputmode="numeric" maxlength="4" enterkeyhint="done" placeholder="輸入收到的金額" size="1" aria-label="收到的現金"></label>
         <span class="change" id="chg">${changeHTML(total)}</span></div></div>`;
   }
   const ready = ui.cart.length && ui.dine;
@@ -941,6 +942,11 @@ document.addEventListener('input', e => {
     const el = $('#clDiff'); el.className = 'diff ' + (diff === 0 ? 'ok' : 'bad'); el.innerHTML = diffHTML(diff);
   }
   if (t.dataset.tender !== undefined) {
+    const digits = t.value.replace(/\D/g, '');
+    if (+digits > TENDER_MAX) {   // 防呆：超過上限直接擋掉，保留原本的數字
+      t.value = ui.tendered ? String(ui.tendered) : '';
+      toast('收現金額最多 ' + money(TENDER_MAX));
+    } else if (digits !== t.value) t.value = digits;
     ui.tendered = toInt(t.value);
     $('#chg').innerHTML = changeHTML(cartTotal());
     t.parentElement.classList.toggle('on', ui.tendered > 0);
