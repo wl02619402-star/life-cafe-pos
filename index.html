@@ -582,7 +582,7 @@ function viewOrder() {
   </div>
   <div class="cartbar ${n ? '' : 'empty'}"><button data-act="openSheet"><span class="n">${n}</span><span>${n ? '查看這張單' : '還沒點餐'}</span><b class="money">${money(total)}</b></button></div>`;
 }
-const TENDER_MAX = 1000;   // 收現金額上限（防呆）
+const TENDER_MAX = 3000;   // 收現金額上限（防呆）
 function changeHTML(total) {
   const t = ui.tendered;
   if (!t) return '';
@@ -916,7 +916,7 @@ const ACT = {
   settings: () => openModal(settingsModal()),
   btConnect: async () => { try { await btConnect(); openModal(settingsModal()); toast('已連上 ' + (BT.name || '印表機')); } catch (e) { btErr(e); } },
   btOff: () => { try { BT.device && BT.device.gatt.disconnect(); } catch (e) {} BT.ch = null; BT.device = null; paintChip(); openModal(settingsModal()); },
-  btTest: () => printSlip([{ t: 'title', s: 'LIFE CAFÉ' }, { t: 'center', s: '印表機測試' }, { t: 'hr' }, { t: 'lr', l: '蟹殼黃 ×2', r: '$120' }, { t: 'lr', l: '小青蔥&鹹豬肉', r: '$80' }, { t: 'hr' }, { t: 'big', l: '合計', r: '$200' }, { t: 'center', s: '中文、數字、符號都印得出來就成功了' }]),
+  btTest: () => printSlip([{ t: 'title', s: 'LIFE CAFÉ' }, { t: 'center', s: '印表機測試' }, { t: 'hr' }, { t: 'lr', l: '蟹殼黃', r: '$60' }, { t: 'lr', l: '蟹殼黃', r: '$60' }, { t: 'lr', l: '小青蔥&鹹豬肉', r: '$80' }, { t: 'hr' }, { t: 'big', l: '合計', r: '$200' }, { t: 'center', s: '中文、數字、符號都印得出來就成功了' }]),
   setToggle: d => { db.settings[d.k] = !db.settings[d.k]; save(); openModal(settingsModal()); },
   exportData: () => {
     const blob = new Blob([JSON.stringify(db, null, 1)], { type: 'application/json' });
@@ -1180,7 +1180,8 @@ function printOrder(o, opt) {
   const rows = [{ t: 'title', s: 'LIFE CAFÉ' }, { t: 'center', s: dt(o.time), z: 20 }, { t: 'gap', h: 4 },
     ...(o.dine ? [{ t: 'center', s: DINE[o.dine], z: 30, b: true }] : []),
     { t: 'lr', l: '訂單 #' + o.no, r: PAY[o.pay].label + (o.pay === 'nf' ? ' ' + o.people + '人' : ''), b: true }, { t: 'hr' }];
-  o.lines.forEach(l => rows.push({ t: 'lr', l: l.name + (l.qty > 1 ? ' ×' + l.qty : ''), r: money(l.price * l.qty), sub: l.qty > 1 ? `　單價 ${money(l.price)}` : '' }));
+  // 給出餐的人看：一份餐點印一行，出一份就劃掉一行（不用「×2」）
+  o.lines.forEach(l => { for (let k = 0; k < l.qty; k++) rows.push({ t: 'lr', l: l.name, r: money(l.price) }); });
   rows.push({ t: 'hr' }, { t: 'big', l: '合計', r: money(o.total) });
   if (o.pay === 'cash' && o.tendered) rows.push({ t: 'lr', l: '收現', r: money(o.tendered) }, { t: 'lr', l: '找零', r: money(o.tendered - o.total) });
   if (o.editedAt) rows.push({ t: 'text', s: '（此單已修改 ' + dt(o.editedAt).slice(11) + '）', z: 18 });
