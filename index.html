@@ -9,21 +9,26 @@
 <title>LIFE CAFÉ 收銀</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
 :root{
   color-scheme:light;
-  --paper:#F3EDE2; --card:#FFFCF6; --line:#E1D6C4; --line2:#CFC2AD;
-  --ink:#1E1914; --mute:#7B6F62; --esp:#241B15; --esp2:#3A2C22; --lime:#C9E54A;
-  --cash:#2C7A4B; --pastor:#7044A6; --nf:#D27B12; --red:#C8361D;
+  --paper:#F4F0E8; --counter:#ECE6DB; --card:#FFFDF9; --raised:#EFE9DF;
+  --line:rgba(31,27,22,.09); --line2:rgba(31,27,22,.16);
+  --ink:#1F1B16; --ink2:#5E554A; --mute:#7B7266;
+  --esp:#241B15; --esp2:#3A2C22; --lime:#C9E54A;
+  --cash:#2F7A50; --pastor:#6B4BA0; --nf:#A85F0E; --red:#BF3F1E;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--paper);color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
   -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;transition:background-color .15s var(--ease),color .15s var(--ease),border-color .15s var(--ease),box-shadow .15s var(--ease),transform .12s var(--ease)}
 button:disabled{cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--esp);outline-offset:2px}
 input,textarea{font:inherit;color:inherit;min-width:0}
 svg{flex:none}
 .num,.money{font-variant-numeric:tabular-nums}
@@ -31,247 +36,279 @@ svg{flex:none}
 main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 
 /* ---------- top bar ---------- */
-.top{background:var(--esp);color:#F6EFE3;display:flex;align-items:center;gap:14px;
-  padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));position:relative;z-index:30}
+.top{background:var(--esp);color:#F4EEE4;display:flex;align-items:center;gap:16px;
+  padding:8px 16px;padding-top:calc(8px + env(safe-area-inset-top));position:relative;z-index:30;min-height:56px}
 .brand{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
-.logo{font-family:Fraunces,Georgia,"Times New Roman",serif;font-weight:900;font-size:23px;letter-spacing:.01em}
+.logo{font-family:Fraunces,Georgia,"Times New Roman",serif;font-weight:600;font-size:22px;letter-spacing:.01em}
 .logo em{font-style:normal;color:var(--lime)}
-.brand small{font-size:13px;color:#BFAF9C;font-weight:600}
-.tabs{display:flex;gap:2px;margin-left:10px}
-.tab{display:flex;align-items:center;gap:7px;padding:10px 14px;border-radius:8px;color:#BCAE9C;font-weight:700;font-size:15px;position:relative}
-.tab.on{color:#fff}
-.tab.on::after{content:"";position:absolute;left:14px;right:14px;bottom:3px;height:3px;border-radius:2px;background:var(--lime)}
-.chip{display:flex;align-items:center;gap:8px;padding:9px 13px;border-radius:10px;
-  background:rgba(255,255,255,.08);font-size:14px;font-weight:700;color:#E9DECF;white-space:nowrap}
-.chip .dot{width:9px;height:9px;border-radius:50%;background:#8C7D6E}
+.brand small{font-size:13px;color:#B5A795;font-weight:400}
+.tabs{display:flex;gap:4px;margin-left:8px}
+.tab{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:10px;color:#B5A795;font-weight:500;font-size:15px;position:relative}
+.tab:hover{color:#E9DFD2}
+.tab.on{color:#fff;background:rgba(255,255,255,.08)}
+.tab.on::after{content:"";position:absolute;left:12px;right:12px;bottom:-8px;height:2px;border-radius:2px;background:var(--lime)}
+.chip{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:10px;
+  background:rgba(255,255,255,.07);font-size:14px;font-weight:500;color:#E4D9CB;white-space:nowrap}
+.chip:hover{background:rgba(255,255,255,.12)}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:#8C7D6E}
 .chip.cloud{margin-left:auto}
 .chip.cloud+.chip{margin-left:0}
 .chip.cloud.busy .dot{background:#E9DECF;animation:blink 1s infinite}
 .chip.cloud.err .dot{background:#F07A5F}
 @keyframes blink{50%{opacity:.3}}
-.chip.ok .dot{background:var(--lime);box-shadow:0 0 0 3px rgba(201,229,74,.22)}
+.chip.ok .dot{background:var(--lime)}
 @media (max-width:760px){
   .top{flex-wrap:wrap;row-gap:4px;padding-bottom:0}
-  .tabs{order:3;width:100%;margin:0 -6px}
-  .tab{flex:1;flex-direction:column;gap:3px;font-size:12px;padding:6px 0 10px}
-  .tab.on::after{left:28%;right:28%;bottom:2px}
-  .chip{padding:7px 11px;font-size:13px}
+  .tabs{order:3;width:100%;margin:0 -4px}
+  .tab{flex:1;flex-direction:column;justify-content:center;gap:4px;font-size:12px;height:52px;padding:0;background:none!important}
+  .tab.on::after{left:30%;right:30%;bottom:2px}
+  .chip{height:32px;padding:0 12px;font-size:13px}
 }
 
 /* ---------- POS layout ---------- */
-.pos{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
-@media (max-width:1000px){.pos{grid-template-columns:minmax(0,1fr) 340px}.menu{padding:12px 16px 40px}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.tk-head,.tk-lines,.tk-foot{padding-left:14px;padding-right:14px}}
-.menu{overflow:auto;padding:14px 22px 40px;-webkit-overflow-scrolling:touch}
-.ticket{background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-.daystrip{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);font-weight:600;padding:4px 0 0}
-.daystrip b{color:var(--ink)}
-.grp{display:flex;align-items:center;gap:10px;margin:20px 0 10px}
-.grp b{background:var(--esp);color:#fff;padding:4px 11px;border-radius:4px;font-size:14px;letter-spacing:.12em}
-.grp span{font-size:13px;color:var(--mute);font-weight:600}
-.grp::after{content:"";flex:1;height:2px;background:var(--esp);opacity:.8}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
-.tile{position:relative;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:10px;
-  padding:12px 12px 10px;min-height:118px;display:flex;flex-direction:column;gap:5px;
-  transition:transform .08s ease,border-color .15s,box-shadow .15s}
-.tile:active{transform:scale(.965)}
-.tile.has{border-color:var(--esp);box-shadow:inset 0 0 0 1px var(--esp)}
-.t-name{font-size:18px;font-weight:800;line-height:1.25;letter-spacing:.01em}
-.t-heat{font-size:12px;color:var(--mute);line-height:1.4}
-.t-foot{margin-top:auto;display:flex;align-items:baseline;justify-content:space-between;gap:6px}
-.t-price{font-size:19px;font-weight:800}
-.t-stock{font-size:13px;color:var(--mute);font-weight:600}
-.low{color:var(--red)!important;font-weight:800}
-.t-qty{position:absolute;top:-9px;right:-7px;min-width:30px;height:30px;border-radius:15px;background:var(--esp);color:#fff;
-  font-weight:900;font-size:15px;display:grid;place-items:center;padding:0 8px;border:2.5px solid var(--paper);animation:pop .22s ease}
-@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
-.tile.out{background:#EEE7DB;border-style:dashed;color:#9A8F83}
-.tile.out .t-price{color:#9A8F83}
-.stamp{position:absolute;right:10px;top:14px;transform:rotate(-8deg);border:2px solid var(--red);color:var(--red);
-  font-weight:900;font-size:13px;padding:1px 7px;border-radius:4px;letter-spacing:.1em}
+.pos{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100%}
+@media (max-width:1000px){.pos{grid-template-columns:minmax(0,1fr) 352px}.menu{padding:0 16px 40px}.grid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}}
+.menu{overflow:auto;padding:0 24px 40px;-webkit-overflow-scrolling:touch}
+.menu-head{position:sticky;top:0;z-index:5;background:var(--paper);padding:12px 0 12px;margin-bottom:4px;box-shadow:0 1px 0 var(--line)}
+.daystrip{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-bottom:12px}
+.daystrip b{color:var(--ink);font-weight:500}
+.cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{height:40px;padding:0 16px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);font-size:15px;font-weight:500;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.cat small{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.cat.on{background:var(--esp);color:#fff;box-shadow:none}
+.cat.on small{color:#B5A795}
+.grp{display:flex;align-items:baseline;gap:8px;margin:24px 0 12px;scroll-margin-top:120px}
+.grp b{font-size:16px;font-weight:600;color:var(--ink)}
+.grp span{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.grp::after{content:"";flex:1;height:1px;background:var(--line2);align-self:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:12px}
+.tile{position:relative;text-align:left;background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);border-radius:12px;
+  padding:12px;min-height:112px;display:flex;flex-direction:column;gap:4px}
+.tile:hover{box-shadow:inset 0 0 0 1px rgba(31,27,22,.28)}
+.tile:active{transform:scale(.97)}
+.tile.has{box-shadow:inset 0 0 0 2px var(--esp)}
+.t-name{font-size:17px;font-weight:600;line-height:1.3}
+.t-heat{font-size:12px;color:var(--mute);line-height:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.t-paper{align-self:flex-start;font-size:11px;line-height:16px;color:var(--ink2);background:var(--raised);border-radius:4px;padding:0 6px}
+.t-foot{margin-top:auto;padding-top:4px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.t-price{font-size:17px;font-weight:600}
+.t-price small{font-size:13px;font-weight:400;color:var(--mute)}
+.t-stock{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.low{color:var(--red)!important;font-weight:600}
+.t-qty{position:absolute;top:-8px;right:-8px;min-width:28px;height:28px;border-radius:14px;background:var(--esp);color:#fff;
+  font-weight:600;font-size:14px;display:grid;place-items:center;padding:0 8px;box-shadow:0 0 0 2px var(--paper);font-variant-numeric:tabular-nums;animation:qin .18s var(--ease)}
+@keyframes qin{from{transform:scale(.6);opacity:0}}
+.tile.out{background:transparent;box-shadow:inset 0 0 0 1px var(--line2);color:var(--mute);border:1px dashed var(--line2)}
+.tile.out .t-price{color:var(--mute)}
+.stamp{position:absolute;right:12px;top:12px;transform:rotate(-6deg);border:1.5px solid var(--red);color:var(--red);
+  font-weight:600;font-size:12px;padding:0 6px;border-radius:4px;line-height:20px}
 
-/* ticket */
-.tk-head{display:flex;align-items:center;gap:10px;padding:16px 18px 12px;border-bottom:2px dashed var(--line2)}
-.tk-title{display:flex;flex-direction:column}
-.tk-title b{font-size:19px;font-weight:900}
-.tk-title span{font-size:13px;color:var(--mute);font-weight:600}
+/* ticket = 櫃台上的一張收據 */
+.ticket{background:var(--counter);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.receipt{flex:1;min-height:0;margin:16px 16px 0;background:var(--card);border-radius:12px 12px 0 0;display:flex;flex-direction:column;position:relative;
+  box-shadow:0 1px 2px rgba(31,27,22,.06)}
+.receipt::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;
+  background:linear-gradient(-45deg,transparent 5.6px,var(--card) 6px) 0 0/12px 8px repeat-x,linear-gradient(45deg,transparent 5.6px,var(--card) 6px) 0 0/12px 8px repeat-x}
+.tk-head{display:flex;align-items:center;gap:8px;padding:16px 16px 12px;border-bottom:1px dashed var(--line2)}
+.tk-title{display:flex;flex-direction:column;gap:2px}
+.tk-title b{font-size:17px;font-weight:600}
+.tk-title span{font-family:var(--mono);font-size:12px;color:var(--mute)}
 .tk-head .sp{flex:1}
-.linkbtn{font-size:14px;font-weight:700;color:var(--mute);padding:8px 6px}
+.linkbtn{font-size:14px;font-weight:500;color:var(--mute);height:36px;padding:0 8px;border-radius:8px}
+.linkbtn:hover{background:var(--raised)}
 .linkbtn.red{color:var(--red)}
-.xbtn{width:40px;height:40px;border-radius:10px;display:none;place-items:center;background:#EFE7DA}
-.tk-lines{flex:1;min-height:0;overflow:auto;padding:4px 18px}
-.tk-empty{padding:40px 10px;text-align:center;color:var(--mute);font-size:15px;line-height:1.7}
-.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
-.ln-main b{display:block;font-size:17px;font-weight:800}
-.ln-main small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
-.ln-amt{font-size:17px;font-weight:800;text-align:right}
-.ln-ctl{grid-column:1/-1;display:flex;align-items:center;gap:10px}
-.ln-ctl .unit{font-size:13px;color:var(--mute);font-weight:600}
-.ln-del{margin-left:auto;display:flex;align-items:center;gap:5px;height:38px;padding:0 12px;border-radius:9px;
-  color:var(--red);background:#FBEDE8;font-weight:800;font-size:14px}
-.step{display:inline-flex;align-items:center;border:1.5px solid var(--line2);border-radius:10px;background:#fff;overflow:hidden}
-.step button{width:40px;height:38px;display:grid;place-items:center}
-.step button:active{background:#EFE7DA}
-.step span,.step input{width:40px;text-align:center;font-weight:900;font-size:17px;border:0;background:none;padding:0;outline:none}
-.tk-foot{padding:12px 18px calc(16px + env(safe-area-inset-bottom));border-top:2px dashed var(--line2);display:flex;flex-direction:column;gap:12px}
+.xbtn{width:40px;height:40px;border-radius:10px;display:none;place-items:center;background:var(--raised)}
+.tk-lines{flex:1;min-height:0;overflow:auto;padding:0 16px}
+.tk-empty{padding:40px 8px;text-align:center;color:var(--mute);font-size:14px;line-height:1.8}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.ln:last-child{border-bottom:0}
+.ln-main b{display:block;font-size:16px;font-weight:600}
+.ln-main small{display:block;font-size:12px;color:var(--mute);margin-top:2px;line-height:16px}
+.ln-amt{font-family:var(--mono);font-size:15px;text-align:right}
+.ln-ctl{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin-top:4px}
+.ln-ctl .unit{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.ln-del{margin-left:auto;display:flex;align-items:center;gap:4px;height:36px;padding:0 12px;border-radius:8px;color:var(--red);font-weight:500;font-size:14px}
+.ln-del:hover,.ln-del:active{background:#F8E7E1}
+.step{display:inline-flex;align-items:center;box-shadow:inset 0 0 0 1px var(--line2);border-radius:10px;background:var(--card);overflow:hidden}
+.step button{width:40px;height:36px;display:grid;place-items:center;color:var(--ink2)}
+.step button:active{background:var(--raised)}
+.step span,.step input{width:36px;text-align:center;font-weight:600;font-size:16px;border:0;background:none;padding:0;outline:none;font-variant-numeric:tabular-nums}
+.tk-total{display:flex;align-items:baseline;justify-content:space-between;padding:12px 16px 16px;border-top:1px dashed var(--line2)}
+.tk-total span{font-size:14px;color:var(--ink2)}
+.tk-total b{font-family:var(--mono);font-size:30px;font-weight:600;letter-spacing:-.01em}
+.tk-foot{padding:20px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.fld{display:flex;flex-direction:column;gap:8px}
+.fld-l{font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:8px}
+.fld-l .need{color:var(--red)}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg2 button,.payb{height:48px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);font-weight:500;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.seg2 button:hover,.payb:hover{box-shadow:inset 0 0 0 1px rgba(31,27,22,.3)}
+.seg2 button.on{background:var(--esp);color:#fff;box-shadow:none}
+.seg2.miss button{box-shadow:inset 0 0 0 1.5px var(--red)}
 .pay3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.payb{border:2px solid var(--line);border-radius:10px;padding:9px 4px 8px;text-align:center;background:#fff;font-weight:800;font-size:15px;line-height:1.25}
-.payb i{display:block;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.08em;opacity:.6}
+.payb{font-size:15px;gap:6px}
+.payb i{font-style:normal;font-family:var(--mono);font-size:12px;width:20px;height:20px;border-radius:4px;display:grid;place-items:center;color:#fff;background:var(--c)}
 .payb.cash{--c:var(--cash)} .payb.pastor{--c:var(--pastor)} .payb.nf{--c:var(--nf)}
-.payb{color:var(--c)}
-.payb.on{background:var(--c);border-color:var(--c);color:#fff}
-.payb.on i{opacity:.85}
-.payrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;font-weight:700;color:var(--mute)}
-.tend{display:flex;gap:6px;flex-wrap:wrap}
-.tend button{height:38px;padding:0 12px;border-radius:9px;border:1.5px solid var(--line2);background:#fff;font-weight:800;font-size:14px}
-.tend button.on{background:var(--cash);border-color:var(--cash);color:#fff}
-.change{margin-left:auto;font-size:15px;color:var(--ink)}
-.change b{font-size:20px;color:var(--cash)}
-.total{display:flex;align-items:baseline;justify-content:space-between}
-.total span{font-size:15px;font-weight:700;color:var(--mute)}
-.total b{font-size:34px;font-weight:900;letter-spacing:-.01em}
-.go{height:62px;border-radius:12px;background:var(--esp);color:#fff;font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:10px}
-.go:disabled{background:#CFC4B4}
-.go:not(:disabled):active{transform:scale(.985)}
-.editing-bar{background:#FFF4D6;color:#6B4A00;font-size:14px;font-weight:700;padding:9px 18px;display:flex;align-items:center;gap:10px}
-.editing-bar button{margin-left:auto;text-decoration:underline;font-weight:800}
+.payb.on{background:var(--c);color:#fff;box-shadow:none}
+.payb.on i{background:rgba(255,255,255,.22)}
+.payrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ink2)}
+.tend{display:flex;gap:8px;flex-wrap:wrap}
+.tend button{height:36px;padding:0 12px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line2);background:var(--card);font-weight:500;font-size:14px;font-variant-numeric:tabular-nums}
+.tend button.on{background:var(--cash);color:#fff;box-shadow:none}
+.change{margin-left:auto;font-size:13px;color:var(--ink2)}
+.change b{font-family:var(--mono);font-size:18px;font-weight:600;color:var(--cash);margin-left:4px}
+.go{height:56px;border-radius:12px;background:var(--esp);color:#fff;font-size:18px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+.go:disabled{background:#D3CABD;color:#fff}
+.go:not(:disabled):active{transform:scale(.98)}
+.editing-bar{background:#FFF3D1;color:#6B4A00;font-size:14px;font-weight:500;padding:8px 16px;display:flex;align-items:center;gap:8px}
+.editing-bar button{margin-left:auto;text-decoration:underline;font-weight:500}
 
 .cartbar{display:none}
 .sheet-bg{display:none}
 @media (max-width:699px){
   .pos{display:block;height:auto}
-  .menu{overflow:visible;padding:10px 16px 120px}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(146px,1fr))}
-  .ticket{position:fixed;left:0;right:0;bottom:0;height:90dvh;border:0;border-radius:18px 18px 0 0;z-index:60;
-    transform:translateY(104%);transition:transform .28s cubic-bezier(.2,.8,.2,1);box-shadow:0 -12px 40px rgba(0,0,0,.25)}
+  .menu{overflow:visible;padding:0 16px 120px}
+  .menu-head{padding:12px 0}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}
+  .ticket{position:fixed;left:0;right:0;bottom:0;height:92dvh;border:0;border-radius:16px 16px 0 0;z-index:60;
+    transform:translateY(104%);transition:transform .32s var(--ease);box-shadow:0 -8px 24px rgba(0,0,0,.12)}
   .ticket.open{transform:none}
+  .receipt{margin:12px 12px 0}
   .xbtn{display:grid}
-  .sheet-bg{display:block;position:fixed;inset:0;background:rgba(20,14,10,.45);z-index:55;opacity:0;pointer-events:none;transition:opacity .25s}
+  .sheet-bg{display:block;position:fixed;inset:0;background:rgba(20,14,10,.45);z-index:55;opacity:0;pointer-events:none;transition:opacity .25s var(--ease)}
   .sheet-bg.open{opacity:1;pointer-events:auto}
-  .cartbar{display:block;position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
-    background:linear-gradient(transparent,var(--paper) 30%);z-index:50}
-  .cartbar button{width:100%;height:60px;border-radius:14px;background:var(--esp);color:#fff;display:flex;align-items:center;gap:12px;padding:0 18px;
-    font-size:17px;font-weight:800;box-shadow:0 8px 24px rgba(36,27,21,.3)}
-  .cartbar .n{min-width:30px;height:30px;border-radius:15px;background:var(--lime);color:var(--esp);display:grid;place-items:center;font-weight:900;padding:0 8px}
-  .cartbar b{margin-left:auto;font-size:21px}
-  .cartbar.empty button{background:#CFC4B4;box-shadow:none}
-  .cartbar.empty .n{background:#E8DFD1;color:#9A8F83}
+  .cartbar{display:block;position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    background:linear-gradient(rgba(244,240,232,0),var(--paper) 32%);z-index:50}
+  .cartbar button{width:100%;height:56px;border-radius:12px;background:var(--esp);color:#fff;display:flex;align-items:center;gap:12px;padding:0 16px;
+    font-size:16px;font-weight:500;box-shadow:0 8px 24px rgba(31,27,22,.18)}
+  .cartbar .n{min-width:28px;height:28px;border-radius:14px;background:var(--lime);color:var(--esp);display:grid;place-items:center;font-weight:600;padding:0 8px;font-variant-numeric:tabular-nums}
+  .cartbar b{margin-left:auto;font-family:var(--mono);font-size:20px;font-weight:600}
+  .cartbar.empty button{background:#D3CABD;box-shadow:none}
+  .cartbar.empty .n{background:rgba(255,255,255,.4);color:#fff}
 }
 
 /* ---------- generic page ---------- */
-.page{max-width:1100px;margin:0 auto;padding:18px 18px 60px}
-.ph{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 14px}
-.ph h1{font-size:24px;font-weight:900;margin:0;letter-spacing:.02em}
+.page{max-width:1100px;margin:0 auto;padding:24px 24px 64px}
+@media (max-width:560px){.page{padding:16px 16px 64px}}
+.ph{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.ph h1{font-size:24px;font-weight:600;margin:0}
 .ph .sp{flex:1}
-.btn{height:44px;padding:0 16px;border-radius:10px;background:var(--esp);color:#fff;font-weight:800;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
-.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line2)}
+.btn{height:44px;padding:0 16px;border-radius:10px;background:var(--esp);color:#fff;font-weight:500;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.btn.ghost:hover{background:#fff}
 .btn.red{background:var(--red)}
-.btn.sm{height:38px;padding:0 12px;font-size:14px}
-.datenav{display:flex;align-items:center;gap:4px;background:#fff;border:1.5px solid var(--line2);border-radius:12px;padding:3px}
-.datenav button{width:40px;height:40px;border-radius:9px;display:grid;place-items:center}
-.datenav button:active{background:#EFE7DA}
-.datenav .d{min-width:118px;text-align:center;font-weight:900;font-size:17px}
-.datenav .d small{font-size:13px;color:var(--mute);font-weight:700;margin-left:4px}
+.btn.sm{height:36px;padding:0 12px;font-size:14px}
+.datenav{display:flex;align-items:center;gap:4px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);border-radius:12px;padding:4px}
+.datenav button{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:var(--ink2)}
+.datenav button:active,.datenav button:hover{background:var(--raised)}
+.datenav .d{min-width:112px;text-align:center;font-weight:600;font-size:16px;font-variant-numeric:tabular-nums}
+.datenav .d small{font-size:13px;color:var(--mute);font-weight:400;margin-left:4px}
 .muted{color:var(--mute)}
-.alert{background:#FBEDE8;color:#8E2612;border-radius:10px;padding:11px 14px;font-weight:700;font-size:14px;margin-bottom:12px;line-height:1.6}
+.alert{background:#F8E7E1;color:#8E2612;border-radius:10px;padding:12px 16px;font-weight:500;font-size:14px;margin-bottom:12px;line-height:1.6}
 
 /* orders */
-.osum{display:flex;gap:18px;flex-wrap:wrap;font-weight:700;color:var(--mute);font-size:14px;margin-bottom:12px}
-.osum b{color:var(--ink);font-size:18px;margin-left:4px}
-.olist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
-.oc{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px 14px 10px;display:flex;flex-direction:column;gap:8px}
-.oc-top{display:flex;align-items:center;gap:10px}
-.oc-no{font-size:19px;font-weight:900}
-.oc-time{font-size:14px;color:var(--mute);font-weight:700}
-.oc-amt{margin-left:auto;font-size:20px;font-weight:900}
-.tag{font-size:12px;font-weight:900;padding:3px 8px;border-radius:6px;color:#fff;letter-spacing:.04em}
+.osum{display:flex;gap:8px 24px;flex-wrap:wrap;color:var(--ink2);font-size:13px;margin-bottom:16px;align-items:baseline}
+.osum b{color:var(--ink);font-size:17px;font-weight:600;margin:0 2px 0 6px;font-variant-numeric:tabular-nums}
+.olist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.oc{background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);border-radius:12px;padding:16px 16px 8px;display:flex;flex-direction:column;gap:8px}
+.oc-top{display:flex;align-items:center;gap:8px}
+.oc-no{font-family:var(--mono);font-size:16px;font-weight:600}
+.oc-time{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.oc-amt{margin-left:auto;font-family:var(--mono);font-size:18px;font-weight:600}
+.tag{font-size:12px;font-weight:500;line-height:20px;padding:0 8px;border-radius:4px;color:#fff;white-space:nowrap}
 .tag.cash{background:var(--cash)} .tag.pastor{background:var(--pastor)} .tag.nf{background:var(--nf)}
+.tag.dine{background:var(--raised);color:var(--ink2)}
 .oc-items{font-size:15px;line-height:1.6}
-.oc-act{display:flex;gap:6px;border-top:1px dashed var(--line2);padding-top:8px}
-.oc-act button{height:38px;padding:0 10px;border-radius:9px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:5px;color:var(--esp2)}
-.oc-act button:active{background:#EFE7DA}
+.oc-act{display:flex;gap:4px;border-top:1px dashed var(--line2);padding-top:8px}
+.oc-act button{height:36px;padding:0 8px;border-radius:8px;font-weight:500;font-size:14px;display:flex;align-items:center;gap:4px;color:var(--ink2)}
+.oc-act button:active,.oc-act button:hover{background:var(--raised)}
 .oc-act .r{margin-left:auto;color:var(--red)}
-.oc.void{opacity:.6;background:#EEE7DB}
+.oc.void{opacity:.6;background:transparent}
 .oc.void .oc-amt,.oc.void .oc-items{text-decoration:line-through}
-.voidtag{font-size:12px;font-weight:900;color:var(--red);border:1.5px solid var(--red);border-radius:6px;padding:1px 6px}
-.empty-big{text-align:center;color:var(--mute);padding:60px 0;font-size:16px;line-height:1.8}
+.voidtag{font-size:12px;font-weight:500;color:var(--red);box-shadow:inset 0 0 0 1px var(--red);border-radius:4px;padding:0 6px;line-height:20px}
+.empty-big{text-align:center;color:var(--mute);padding:64px 0;font-size:15px;line-height:1.8}
 
 /* inventory */
-.inv{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);
-  border-radius:12px;padding:10px 12px 10px 14px;margin-bottom:8px}
+.inv{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);
+  border-radius:12px;padding:8px 12px 8px 16px;margin-bottom:8px;min-height:64px}
 .inv-name{text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0}
-.inv-name b{font-size:17px;font-weight:800;display:flex;align-items:center;gap:6px}
+.inv-name b{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
 .inv-name b svg{color:var(--mute)}
-.inv-name small{font-size:13px;color:var(--mute);font-weight:600}
-.inv.off{background:#EEE7DB}
-.inv.off .inv-name b{color:#9A8F83}
-.sw{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:var(--mute);cursor:pointer;user-select:none}
+.inv-name small{font-size:13px;color:var(--mute)}
+.inv.off{background:transparent}
+.inv.off .inv-name b{color:var(--mute)}
+.sw{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--mute);cursor:pointer;user-select:none}
 .sw input{display:none}
-.sw span{width:44px;height:26px;border-radius:13px;background:#D5CAB9;position:relative;transition:background .2s}
-.sw span::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw span{width:44px;height:26px;border-radius:13px;background:#D5CBBD;position:relative;transition:background-color .18s var(--ease)}
+.sw span::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .18s var(--ease);box-shadow:0 1px 2px rgba(0,0,0,.2)}
 .sw input:checked+span{background:var(--esp)}
 .sw input:checked+span::after{transform:translateX(18px)}
-.sw em{font-style:normal;min-width:26px}
-.nostock{font-size:13px;color:var(--mute);font-weight:700;padding:0 6px}
+.sw em{font-style:normal;min-width:28px}
+.nostock{font-size:13px;color:var(--mute);padding:0 8px}
 @media (max-width:560px){
-  .inv{grid-template-columns:minmax(0,1fr) auto;row-gap:8px}
+  .inv{grid-template-columns:minmax(0,1fr) auto;row-gap:8px;padding:12px 12px 12px 16px}
   .inv .sw{grid-column:2;grid-row:1}
   .inv .step,.inv .nostock{grid-column:1/-1;justify-self:start}
 }
 
 /* closing */
-.cl{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px;align-items:start}
+.cl{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}
 @media (max-width:900px){.cl{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px}
-.card h2{font-size:17px;font-weight:900;margin:0 0 10px;display:flex;align-items:center;gap:8px}
-.frow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.card{background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);border-radius:16px;padding:16px}
+.card h2{font-size:16px;font-weight:600;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.card h2 svg{color:var(--mute)}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .frow:last-child{border-bottom:0}
 .flabel{display:flex;flex-direction:column;gap:2px}
-.flabel b{font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px;white-space:nowrap}
-.flabel small{font-size:12px;color:var(--mute);font-weight:600}
-.letter{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:900}
-.letter.cash{background:var(--cash)} .letter.pastor{background:var(--pastor)} .letter.nf{background:var(--nf)} .letter.sys{background:var(--esp)}
-.fval{font-size:20px;font-weight:900;text-align:right}
-.money-in{display:flex;align-items:center;gap:2px;border:1.5px solid var(--line2);border-radius:10px;background:#fff;padding:0 10px;height:46px}
-.money-in span{font-weight:800;color:var(--mute)}
-.money-in input{border:0;outline:none;background:none;width:96px;text-align:right;font-size:20px;font-weight:900;padding:0}
-.money-in.sm input{width:46px}
-@media (max-width:420px){.money-in input{width:72px}.money-in.sm input{width:30px}.money-in{padding:0 8px}}
-.money-in:focus-within{border-color:var(--esp)}
+.flabel b{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.flabel small{font-size:12px;color:var(--mute)}
+.letter{width:20px;height:20px;border-radius:4px;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:500;font-family:var(--mono)}
+.letter.cash{background:var(--cash)} .letter.pastor{background:var(--pastor)} .letter.nf{background:var(--nf)} .letter.sys{background:var(--esp);font-family:inherit}
+.fval{font-size:18px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.money-in{display:flex;align-items:center;gap:2px;box-shadow:inset 0 0 0 1px var(--line2);border-radius:10px;background:#fff;padding:0 12px;height:44px}
+.money-in span{color:var(--mute)}
+.money-in input{border:0;outline:none;background:none;width:96px;text-align:right;font-size:18px;font-weight:600;padding:0;font-variant-numeric:tabular-nums}
+.money-in.sm input{width:44px}
+@media (max-width:420px){.money-in input{width:72px}.money-in.sm input{width:28px}.money-in{padding:0 8px}}
+.money-in:focus-within{box-shadow:inset 0 0 0 1.5px var(--esp)}
 .cash-in-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-.fill{font-size:12px;font-weight:800;color:var(--cash);text-decoration:underline}
-.sum-row{background:var(--esp);color:#fff;border-radius:10px;padding:12px 14px;display:flex;align-items:baseline;justify-content:space-between;margin-top:10px}
-.sum-row span{font-weight:700;color:#D8CBB9}
-.sum-row b{font-size:26px;font-weight:900}
-.diff{display:flex;align-items:center;justify-content:space-between;padding:12px 4px 4px;font-weight:800}
-.diff b{font-size:22px}
+.fill{font-size:12px;font-weight:500;color:var(--cash);text-decoration:underline;text-underline-offset:2px}
+.sum-row{background:var(--esp);color:#fff;border-radius:12px;padding:12px 16px;display:flex;align-items:baseline;justify-content:space-between;margin-top:12px}
+.sum-row span{color:#D3C6B5;font-size:14px}
+.sum-row b{font-family:var(--mono);font-size:24px;font-weight:600}
+.diff{display:flex;align-items:center;justify-content:space-between;padding:12px 4px 4px;font-weight:500}
+.diff b{font-family:var(--mono);font-size:20px;font-weight:600}
 .diff.ok b{color:var(--ink)}
 .diff.bad b{color:var(--red)}
-.diff small{display:block;font-size:12px;color:var(--mute);font-weight:600}
-.txt{width:100%;border:1.5px solid var(--line2);border-radius:10px;background:#fff;height:44px;padding:0 12px;font-size:16px;font-weight:700;outline:none}
-.txt:focus{border-color:var(--esp)}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
-.lbl{font-size:13px;font-weight:800;color:var(--mute);margin:12px 0 5px;display:block}
+.diff small{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.txt{width:100%;box-shadow:inset 0 0 0 1px var(--line2);border:0;border-radius:10px;background:#fff;height:44px;padding:0 12px;font-size:16px;outline:none}
+.txt:focus{box-shadow:inset 0 0 0 1.5px var(--esp)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.lbl{font-size:13px;font-weight:500;color:var(--ink2);margin:12px 0 8px;display:block}
 .two .lbl{margin-top:0}
-.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:16px}
-.acts .btn{height:52px;font-size:16px}
-.saved{font-size:13px;font-weight:700;color:var(--mute);margin-top:10px;text-align:center}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:16px}
+.acts .btn{height:48px;font-size:16px}
+.saved{font-size:13px;color:var(--mute);margin-top:12px;text-align:center}
 .saved.warn{color:var(--red)}
-.report{display:flex;flex-direction:column;gap:12px}
-.fin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.report{display:flex;flex-direction:column;gap:16px}
+.fin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 @media (max-width:560px){.fin{grid-template-columns:minmax(0,1fr)}}
-.fin-box{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;display:flex;flex-direction:column;gap:6px}
-.fin-box .k{font-size:13px;font-weight:800;color:var(--mute)}
-.fin-box .v{font-size:24px;font-weight:900}
-.fin-box .sub{font-size:13px;font-weight:700;color:var(--mute);line-height:1.6}
-.fin-box button{align-self:flex-start;margin-top:2px}
-.mtable{width:100%;border-collapse:collapse;font-size:14px}
-.mtable th{background:#3A3633;color:#fff;font-weight:700;padding:8px 6px;font-size:12px;line-height:1.3}
-.mtable th:first-child{border-radius:8px 0 0 0}.mtable th:last-child{border-radius:0 8px 0 0}
-.mtable td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:right;font-weight:700}
-.mtable td:first-child{text-align:left;font-weight:900}
-.mtable tr.pick td{background:#FFF8E6}
-.mtable tr{cursor:pointer}
-.mtable tfoot td{font-weight:900;border-top:2px solid var(--esp);border-bottom:0}
+.fin-box{box-shadow:inset 0 0 0 1px var(--line);border-radius:12px;padding:12px 16px;background:var(--paper);display:flex;flex-direction:column;gap:4px}
+.fin-box .k{font-size:13px;color:var(--ink2)}
+.fin-box .v{font-family:var(--mono);font-size:24px;font-weight:600}
+.fin-box .sub{font-size:13px;color:var(--mute);line-height:1.6}
+.fin-box button{align-self:flex-start;margin-top:8px}
+.mtable{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.mtable th{color:var(--mute);font-weight:500;padding:8px;font-size:12px;line-height:1.3;text-align:right;border-bottom:1px solid var(--line2);white-space:nowrap}
+.mtable th:first-child{text-align:left}
+.mtable td{padding:12px 8px;border-bottom:1px solid var(--line);text-align:right}
+.mtable td:first-child{text-align:left;font-weight:600}
+.mtable tr.pick td{background:#FBF3DF}
+.mtable tbody tr{cursor:pointer}
+.mtable tbody tr:hover td{background:var(--paper)}
+.mtable tfoot td{font-weight:600;border-top:1px solid var(--esp);border-bottom:0}
 .mtable .bad{color:var(--red)}
 .mtable .pend{color:var(--mute);font-size:12px}
 .mcards{display:none}
@@ -279,48 +316,49 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
   .mtable{display:none}
   .mcards{display:flex;flex-direction:column;gap:8px}
 }
-.mc{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;text-align:left;width:100%}
-.mc.pick{border-color:var(--esp)}
+.mc{box-shadow:inset 0 0 0 1px var(--line2);border-radius:12px;background:#fff;padding:12px;text-align:left;width:100%}
+.mc.pick{box-shadow:inset 0 0 0 2px var(--esp)}
 .mc-top{display:flex;align-items:baseline;gap:8px}
-.mc-top b{font-size:17px;font-weight:900}
-.mc-top .r{margin-left:auto;font-weight:800;font-size:14px}
-.mc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:6px;font-size:13px;font-weight:700;color:var(--mute)}
-.mc-grid b{display:block;color:var(--ink);font-size:15px}
-.mc.total{background:var(--esp);color:#fff;border-color:var(--esp)}
+.mc-top b{font-size:16px;font-weight:600}
+.mc-top .r{margin-left:auto;font-weight:500;font-size:14px}
+.mc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:8px;font-size:12px;color:var(--mute)}
+.mc-grid b{display:block;color:var(--ink);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.mc.total{background:var(--esp);color:#fff;box-shadow:none}
 .mc.total .mc-grid{color:#CDBFAE}.mc.total .mc-grid b{color:#fff}
 
 /* ---------- modal ---------- */
 .modal-bg{position:fixed;inset:0;background:rgba(20,14,10,.5);z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
 .modal-bg.open{display:flex}
-.modal{background:var(--card);border-radius:16px;width:100%;max-width:460px;max-height:calc(100dvh - 32px);overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:rise .22s ease}
-@keyframes rise{from{transform:translateY(16px);opacity:0}}
-.modal h3{margin:0 0 6px;font-size:20px;font-weight:900}
-.modal p{margin:6px 0;line-height:1.7;font-size:15px}
-.mfoot{display:flex;gap:10px;margin-top:18px}
-.mfoot .btn{flex:1;height:50px}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{height:40px;padding:0 14px;border-radius:9px;border:1.5px solid var(--line2);background:#fff;font-weight:800;font-size:14px}
-.seg button.on{background:var(--esp);border-color:var(--esp);color:#fff}
-.done{text-align:center;padding:6px 0 0}
-.done .ok{width:64px;height:64px;border-radius:50%;background:var(--esp);color:var(--lime);display:grid;place-items:center;margin:0 auto 10px;animation:pop .3s ease}
-.done .no{font-size:15px;font-weight:800;color:var(--mute)}
-.done .amt{font-size:40px;font-weight:900;margin:2px 0}
-.done .chg{display:inline-block;margin-top:6px;background:#E7F2EA;color:var(--cash);border-radius:12px;padding:10px 18px;font-weight:800;font-size:16px}
-.done .chg b{font-size:30px;margin-left:6px}
-.pv{background:#fff;border:1px solid var(--line);border-radius:6px;padding:14px 0;margin:10px auto 0;width:100%;max-width:300px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.modal{background:var(--card);border-radius:16px;width:100%;max-width:460px;max-height:calc(100dvh - 32px);overflow:auto;padding:24px;box-shadow:0 8px 24px rgba(0,0,0,.14);animation:rise .3s var(--ease)}
+@keyframes rise{from{transform:translateY(8px);opacity:0}}
+.modal h3{margin:0 0 8px;font-size:19px;font-weight:600}
+.modal p{margin:8px 0;line-height:1.7;font-size:15px}
+.mfoot{display:flex;gap:12px;margin-top:20px}
+.mfoot .btn{flex:1;height:48px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{height:40px;padding:0 16px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--line2);background:#fff;font-weight:500;font-size:14px}
+.seg button.on{background:var(--esp);color:#fff;box-shadow:none}
+.done{text-align:center;padding:4px 0 0}
+.done .ok{width:56px;height:56px;border-radius:50%;background:var(--esp);color:var(--lime);display:grid;place-items:center;margin:0 auto 12px}
+.done .no{font-size:14px;color:var(--ink2)}
+.done .no b{font-family:var(--mono);font-weight:600;color:var(--ink)}
+.done .amt{font-family:var(--mono);font-size:40px;font-weight:600;margin:4px 0}
+.done .chg{display:inline-flex;align-items:baseline;gap:8px;margin-top:8px;background:#E6F1E9;color:var(--cash);border-radius:12px;padding:8px 16px;font-weight:500;font-size:15px}
+.done .chg b{font-family:var(--mono);font-size:28px;font-weight:600}
+.pv{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06),inset 0 0 0 1px var(--line);border-radius:4px;padding:16px 0;margin:12px auto 0;width:100%;max-width:300px}
 .pv img{display:block;width:100%;image-rendering:auto}
-.bt-state{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
-.bt-state .dot{width:12px;height:12px;border-radius:50%;background:#B9AC9B}
-.bt-state.ok .dot{background:#7FA914;box-shadow:0 0 0 4px rgba(127,169,20,.18)}
-.bt-state b{display:block;font-size:16px}
-.bt-state small{color:var(--mute);font-weight:600;font-size:13px}
-.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-weight:700;font-size:15px}
-.setrow small{display:block;color:var(--mute);font-weight:600;font-size:12px;margin-top:2px}
-.note{background:#FFF4D6;color:#6B4A00;border-radius:10px;padding:11px 13px;font-size:14px;font-weight:600;line-height:1.7;margin:10px 0}
-.sec-t{font-size:13px;font-weight:900;color:var(--mute);letter-spacing:.08em;margin:18px 0 4px}
+.bt-state{display:flex;align-items:center;gap:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--line2);border-radius:12px;padding:12px 16px;margin:12px 0}
+.bt-state .dot{width:10px;height:10px;border-radius:50%;background:#B9AC9B}
+.bt-state.ok .dot{background:#7FA914}
+.bt-state b{display:block;font-size:16px;font-weight:600}
+.bt-state small{color:var(--mute);font-size:13px}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-weight:500;font-size:15px}
+.setrow small{display:block;color:var(--mute);font-weight:400;font-size:12px;margin-top:2px}
+.note{background:#FFF3D1;color:#6B4A00;border-radius:10px;padding:12px 16px;font-size:14px;line-height:1.7;margin:12px 0}
+.sec-t{font-size:13px;font-weight:600;color:var(--ink2);margin:24px 0 4px}
 
-.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--esp);color:#fff;
-  padding:12px 18px;border-radius:12px;font-weight:800;font-size:15px;z-index:100;opacity:0;pointer-events:none;transition:all .25s;max-width:calc(100vw - 32px);text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,8px);background:var(--esp);color:#fff;
+  padding:12px 20px;border-radius:12px;font-weight:500;font-size:15px;z-index:100;opacity:0;pointer-events:none;transition:opacity .2s var(--ease),transform .2s var(--ease);max-width:calc(100vw - 32px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 #printArea{display:none}
 @media print{
@@ -382,13 +420,14 @@ const ICONS = {
   bt:'<path d="m7 7 10 10-5 5V2l5 5L7 17"/>',
   save:'<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>'
 };
-const ic = (n, s = 20, w = 2.2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`;
+const ic = (n, s = 18, w = 1.75) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`;
 
 const PAY = {
   cash:   { k:'A', label:'現金',     short:'現金' },
   pastor: { k:'B', label:'牧者接待', short:'牧者' },
   nf:     { k:'C', label:'新朋友',   short:'新朋友' }
 };
+const DINE = { in: '內用', out: '外帶' };
 const GROUP_LABEL = { '飲品':'飲品', '固定':'固定', 'A':'A 組', 'B':'B 組' };
 const gLabel = g => GROUP_LABEL[g] || g;
 
@@ -429,7 +468,7 @@ saveLocal();
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 
 const ui = {
-  tab: 'order', cart: [], pay: 'cash', people: 1, tendered: 0, editing: null, sheet: false,
+  tab: 'order', cart: [], pay: 'cash', dine: null, cat: 0, people: 1, tendered: 0, editing: null, sheet: false,
   ordDate: today(), clDate: today(), month: today().slice(0, 7), cl: null, edit: null
 };
 
@@ -449,22 +488,24 @@ function origQty(id) {
   return o ? o.lines.filter(l => l.itemId === id).reduce((s, l) => s + l.qty, 0) : 0;
 }
 const avail = i => i.track ? i.stock + origQty(i.id) - cartQty(i.id) : Infinity;
-function heatText(i) {
+function heatOnly(i) {
   if (i.group === '飲品') return '';
   const p = [];
   if (i.micro) p.push('微波 ' + i.micro);
   if (i.oven) p.push('烤箱 ' + i.oven);
-  let s = p.join('・');
-  if (!s) s = '不用加熱';
-  if (i.paper) s += '・烘焙紙（' + i.paper + '）';
-  return s;
+  return p.join(' · ') || '不用加熱';
+}
+function heatText(i) {
+  const s = heatOnly(i);
+  return s && i.paper ? s + ' · 烘焙紙' + i.paper : s;
 }
 function dayOrders(d) { return db.orders.filter(o => o.date === d); }
 function dayStats(d) {
-  const s = { count: 0, system: 0, cash: 0, pastor: 0, nf: 0, nfPeople: 0 };
+  const s = { count: 0, system: 0, cash: 0, pastor: 0, nf: 0, nfPeople: 0, dineIn: 0, dineOut: 0 };
   dayOrders(d).forEach(o => {
     if (o.voided) return;
     s.count++; s.system += o.total;
+    if (o.dine === 'in') s.dineIn++; else if (o.dine === 'out') s.dineOut++;
     if (o.pay === 'cash') s.cash += o.total;
     else if (o.pay === 'pastor') s.pastor += o.total;
     else { s.nf += o.total; s.nfPeople += o.people || 0; }
@@ -480,7 +521,7 @@ function soldMap(d) {
 /* ======================= 畫面 ======================= */
 const TABS = [['order','coffee','點餐'],['orders','receipt','訂單'],['inv','box','庫存'],['close','clip','結帳表']];
 function renderTabs() {
-  $('#tabs').innerHTML = TABS.map(([k, icn, t]) => `<button class="tab ${ui.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}">${ic(icn, 20)}<span>${t}</span></button>`).join('');
+  $('#tabs').innerHTML = TABS.map(([k, icn, t]) => `<button class="tab ${ui.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}">${ic(icn, 18)}<span>${t}</span></button>`).join('');
 }
 function paintChip() {
   const ok = !!(BT.ch);
@@ -495,29 +536,34 @@ function render() {
   v.innerHTML = ui.tab === 'order' ? viewOrder() : ui.tab === 'orders' ? viewOrders() : ui.tab === 'inv' ? viewInv() : viewClose();
   Object.entries(keep).forEach(([s, t]) => { const el = s === 'main' ? v : $(s); if (el) el.scrollTop = t; });
   paintChip();
+  syncCat();
 }
 
 /* ----- 點餐 ----- */
 function tile(i) {
-  const q = cartQty(i.id), av = avail(i), out = i.track && av <= 0, low = i.track && av > 0 && av <= 3;
+  const q = cartQty(i.id), av = avail(i), out = i.track && av <= 0, low = i.track && av > 0 && av <= 3, heat = heatOnly(i);
   return `<button class="tile ${q ? 'has' : ''} ${out ? 'out' : ''}" data-act="add" data-id="${i.id}" ${out ? 'aria-disabled="true"' : ''}>
     <span class="t-name">${esc(i.name)}</span>
-    ${heatText(i) ? `<span class="t-heat">${esc(heatText(i))}</span>` : ''}
-    <span class="t-foot"><span class="t-price money">${i.price ? money(i.price) : '<small style="font-size:14px;color:var(--mute)">未定價</small>'}</span>${i.track ? `<span class="t-stock ${low ? 'low' : ''}">${out ? '' : '剩 ' + av}</span>` : ''}</span>
+    ${heat ? `<span class="t-heat">${esc(heat)}</span>` : ''}
+    ${i.paper ? `<span class="t-paper">烘焙紙・${esc(i.paper)}</span>` : ''}
+    <span class="t-foot"><span class="t-price money">${i.price ? money(i.price) : '<small>未定價</small>'}</span>${i.track ? `<span class="t-stock ${low ? 'low' : ''}">${out ? '' : '剩 ' + av}</span>` : ''}</span>
     ${q ? `<span class="t-qty">${q}</span>` : ''}${out ? '<span class="stamp">售完</span>' : ''}
   </button>`;
 }
 function viewOrder() {
   const st = dayStats(today());
-  const menu = groupList().map(g => {
-    const its = db.items.filter(i => i.group === g && i.active);
-    if (!its.length) return '';
-    return `<div class="grp"><b>${esc(gLabel(g))}</b><span>${its.length} 項</span></div><div class="grid">${its.map(tile).join('')}</div>`;
-  }).join('') || `<div class="empty-big">還沒有上架的品項<br>到「庫存」新增或上架</div>`;
+  const groups = groupList().map(g => [g, db.items.filter(i => i.group === g && i.active)]).filter(([, its]) => its.length);
+  if (ui.cat >= groups.length) ui.cat = 0;
+  const cats = groups.map(([g, its], k) => `<button class="cat ${k === ui.cat ? 'on' : ''}" data-act="jump" data-k="${k}">${esc(gLabel(g))}<small>${its.length}</small></button>`).join('');
+  const menu = groups.map(([g, its], k) => `<div class="grp" id="g-${k}"><b>${esc(gLabel(g))}</b><span>${its.length} 項</span></div><div class="grid">${its.map(tile).join('')}</div>`).join('')
+    || `<div class="empty-big">還沒有上架的品項<br>到「庫存」新增或上架</div>`;
   const n = cartCount(), total = cartTotal();
   return `<div class="pos">
     <section class="menu">
-      <div class="daystrip">今天 ${md(today())} ${wd(today())}<span>・</span>已結 <b class="num">${st.count}</b> 筆<span>・</span><b class="money">${money(st.system)}</b></div>
+      <div class="menu-head">
+        <div class="daystrip">今天 ${md(today())} ${wd(today())}<span>·</span>已結 <b class="num">${st.count}</b> 筆<span>·</span><b class="money">${money(st.system)}</b></div>
+        <div class="cats">${cats}</div>
+      </div>
       ${menu}
     </section>
     <div class="sheet-bg ${ui.sheet ? 'open' : ''}" data-act="closeSheet"></div>
@@ -533,41 +579,48 @@ function ticketHTML() {
   const total = cartTotal(), n = cartCount();
   const ed = ui.editing && db.orders.find(o => o.id === ui.editing);
   const lines = ui.cart.length ? ui.cart.map((l, idx) => {
-    const it = itemById(l.itemId);
+    const it = itemById(l.itemId), heat = it ? heatText(it) : '';
     return `<div class="ln">
-      <div class="ln-main"><b>${esc(l.name)}</b>${it ? `<small>${esc(heatText(it))}</small>` : ''}</div>
+      <div class="ln-main"><b>${esc(l.name)}</b>${heat ? `<small>${esc(heat)}</small>` : ''}</div>
       <div class="ln-amt money">${money(l.price * l.qty)}</div>
       <div class="ln-ctl">
-        <div class="step"><button data-act="dec" data-i="${idx}" aria-label="減少">${ic('minus', 18, 2.6)}</button><span class="num">${l.qty}</span><button data-act="inc" data-i="${idx}" aria-label="增加">${ic('plus', 18, 2.6)}</button></div>
+        <div class="step"><button data-act="dec" data-i="${idx}" aria-label="減少">${ic('minus', 18, 2)}</button><span class="num">${l.qty}</span><button data-act="inc" data-i="${idx}" aria-label="增加">${ic('plus', 18, 2)}</button></div>
         <span class="unit">單價 ${money(l.price)}</span>
-        <button class="ln-del" data-act="del" data-i="${idx}">${ic('trash', 16, 2.4)}刪除</button>
+        <button class="ln-del" data-act="del" data-i="${idx}">${ic('trash', 16)}刪除</button>
       </div>
     </div>`;
-  }).join('') : `<div class="tk-empty">點${matchMedia('(max-width:699px)').matches ? '上面' : '左邊'}的品項加入這張單<br>點錯了？每一項都可以單獨刪除</div>`;
+  }).join('') : `<div class="tk-empty">點${matchMedia('(max-width:699px)').matches ? '上面' : '左邊'}的品項加入這張單<br>點錯了，每一項都可以單獨刪除</div>`;
 
   let payExtra = '';
   if (ui.pay === 'nf') {
     payExtra = `<div class="payrow">新朋友人數
-      <div class="step"><button data-act="ppl" data-d="-1">${ic('minus', 18, 2.6)}</button><span class="num">${ui.people}</span><button data-act="ppl" data-d="1">${ic('plus', 18, 2.6)}</button></div> 人</div>`;
+      <div class="step"><button data-act="ppl" data-d="-1" aria-label="少一人">${ic('minus', 18, 2)}</button><span class="num">${ui.people}</span><button data-act="ppl" data-d="1" aria-label="多一人">${ic('plus', 18, 2)}</button></div> 人</div>`;
   } else if (ui.pay === 'cash' && total > 0) {
     const chg = ui.tendered >= total ? ui.tendered - total : null;
     payExtra = `<div class="payrow">收現
       <div class="tend">${tenderOpts(total).map(v => `<button class="${ui.tendered === v ? 'on' : ''}" data-act="tender" data-v="${v}">${v === total ? '剛好' : money(v)}</button>`).join('')}</div>
-      <span class="change">${chg !== null ? `找零 <b class="money">${money(chg)}</b>` : ''}</span></div>`;
+      <span class="change">${chg !== null ? `找零<b class="money">${money(chg)}</b>` : ''}</span></div>`;
   }
+  const ready = ui.cart.length && ui.dine;
+  const goText = !ui.cart.length ? '結帳' : !ui.dine ? '先選內用或外帶' : (ed ? '儲存修改' : '結帳');
   return `${ed ? `<div class="editing-bar">${ic('pencil', 16)}正在修改 #${ed.no}<button data-act="cancelEdit">取消修改</button></div>` : ''}
-    <div class="tk-head">
-      <div class="tk-title"><b>${ed ? '修改訂單 #' + ed.no : '這張單'}</b><span>${n} 項</span></div>
-      <span class="sp"></span>
-      ${ui.cart.length ? `<button class="linkbtn red" data-act="clear">全部清空</button>` : ''}
-      <button class="xbtn" data-act="closeSheet" aria-label="收起">${ic('x', 20)}</button>
+    <div class="receipt">
+      <div class="tk-head">
+        <div class="tk-title"><b>${ed ? '修改訂單' : '這張單'}</b><span>#${ed ? ed.no : nextNo(today())} · ${n} 件</span></div>
+        <span class="sp"></span>
+        ${ui.cart.length ? `<button class="linkbtn red" data-act="clear">全部清空</button>` : ''}
+        <button class="xbtn" data-act="closeSheet" aria-label="收起">${ic('x', 20)}</button>
+      </div>
+      <div class="tk-lines">${lines}</div>
+      <div class="tk-total"><span>合計</span><b class="money">${money(total)}</b></div>
     </div>
-    <div class="tk-lines">${lines}</div>
     <div class="tk-foot">
-      <div class="pay3">${Object.entries(PAY).map(([k, p]) => `<button class="payb ${k} ${ui.pay === k ? 'on' : ''}" data-act="pay" data-pay="${k}"><i>${p.k}</i>${p.label}</button>`).join('')}</div>
+      <div class="fld"><div class="fld-l">內用還是外帶${ui.cart.length && !ui.dine ? '<span class="need">必選</span>' : ''}</div>
+        <div class="seg2">${Object.entries(DINE).map(([k, t]) => `<button class="${ui.dine === k ? 'on' : ''}" data-act="dine" data-v="${k}">${t}</button>`).join('')}</div></div>
+      <div class="fld"><div class="fld-l">付款方式</div>
+        <div class="pay3">${Object.entries(PAY).map(([k, p]) => `<button class="payb ${k} ${ui.pay === k ? 'on' : ''}" data-act="pay" data-pay="${k}"><i>${p.k}</i>${p.label}</button>`).join('')}</div></div>
       ${payExtra}
-      <div class="total"><span>合計</span><b class="money">${money(total)}</b></div>
-      <button class="go" data-act="checkout" ${ui.cart.length ? '' : 'disabled'}>${ic('check', 22, 2.8)}${ed ? '儲存修改' : '結帳'}</button>
+      <button class="go" data-act="checkout" ${ready ? '' : 'disabled'}>${ready ? ic('check', 20, 2) : ''}${goText}</button>
     </div>`;
 }
 
@@ -582,7 +635,7 @@ function viewOrders() {
   const d = ui.ordDate, os = dayOrders(d).slice().reverse(), st = dayStats(d);
   const cards = os.map(o => `<div class="oc ${o.voided ? 'void' : ''}">
     <div class="oc-top"><span class="oc-no">#${o.no}</span><span class="oc-time">${hm(o.time)}</span>
-      <span class="tag ${o.pay}">${PAY[o.pay].label}${o.pay === 'nf' ? ' ' + o.people + '人' : ''}</span>
+      ${o.dine ? `<span class="tag dine">${DINE[o.dine]}</span>` : ''}<span class="tag ${o.pay}">${PAY[o.pay].label}${o.pay === 'nf' ? ' ' + o.people + '人' : ''}</span>
       ${o.voided ? '<span class="voidtag">已作廢</span>' : ''}
       <span class="oc-amt money">${money(o.total)}</span></div>
     <div class="oc-items">${o.lines.map(l => esc(l.name) + ' ×' + l.qty).join('、')}</div>
@@ -594,7 +647,7 @@ function viewOrders() {
     </div></div>`).join('');
   return `<div class="page">
     <div class="ph"><h1>訂單</h1>${dateNav('od', d)}</div>
-    <div class="osum"><span>有效訂單<b class="num">${st.count}</b> 筆</span><span>系統出單總額<b class="money">${money(st.system)}</b></span>
+    <div class="osum"><span>有效訂單<b class="num">${st.count}</b>筆</span><span>內用<b class="num">${st.dineIn}</b>· 外帶<b class="num">${st.dineOut}</b></span><span>系統出單總額<b class="money">${money(st.system)}</b></span>
       <span>現金<b class="money">${money(st.cash)}</b></span><span>牧者接待<b class="money">${money(st.pastor)}</b></span><span>新朋友<b class="num">${st.nfPeople}</b> 人 <b class="money">${money(st.nf)}</b></span></div>
     ${os.length ? `<div class="olist">${cards}</div>` : `<div class="empty-big">這天沒有訂單</div>`}
   </div>`;
@@ -611,13 +664,13 @@ function viewInv() {
       <div class="inv ${i.active ? '' : 'off'}">
         <button class="inv-name" data-act="invEdit" data-id="${i.id}"><b>${esc(i.name)}${ic('pencil', 14)}</b>
           <small>${money(i.price)}・今天賣出 ${(sold[i.id] || {}).qty || 0} 個</small></button>
-        ${i.track ? `<div class="step"><button data-act="stock" data-id="${i.id}" data-d="-1" aria-label="減少">${ic('minus', 18, 2.6)}</button><input class="num ${i.stock <= 3 ? 'low' : ''}" data-stock="${i.id}" value="${i.stock}" inputmode="numeric" size="1"><button data-act="stock" data-id="${i.id}" data-d="1" aria-label="增加">${ic('plus', 18, 2.6)}</button></div>`
+        ${i.track ? `<div class="step"><button data-act="stock" data-id="${i.id}" data-d="-1" aria-label="減少">${ic('minus', 18, 2)}</button><input class="num ${i.stock <= 3 ? 'low' : ''}" data-stock="${i.id}" value="${i.stock}" inputmode="numeric" size="1"><button data-act="stock" data-id="${i.id}" data-d="1" aria-label="增加">${ic('plus', 18, 2)}</button></div>`
                   : `<span class="nostock">不計庫存</span>`}
         <label class="sw"><input type="checkbox" data-active="${i.id}" ${i.active ? 'checked' : ''}><span></span><em>${i.active ? '上架' : '下架'}</em></label>
       </div>`).join('');
   }).join('');
   return `<div class="page" style="max-width:760px">
-    <div class="ph"><h1>庫存</h1><span class="sp"></span><button class="btn" data-act="invNew">${ic('plus', 18, 2.6)}新增品項</button></div>
+    <div class="ph"><h1>庫存</h1><span class="sp"></span><button class="btn" data-act="invNew">${ic('plus', 18, 2)}新增品項</button></div>
     ${lows.length ? `<div class="alert">快賣完了：${lows.map(i => esc(i.name) + ' 剩 ' + i.stock).join('、')}</div>` : ''}
     <p class="muted" style="margin:0 0 4px;font-size:14px;font-weight:600">結帳時會自動扣庫存，作廢訂單會加回來。進貨或盤點時直接改數字。</p>
     ${secs}
@@ -691,7 +744,7 @@ function viewClose() {
     : `<div class="money-in ${sm ? 'sm' : ''}">${f === 'nfPeople' ? '' : '<span>$</span>'}<input data-cl="${f}" value="${esc(val)}" inputmode="numeric" size="1">${f === 'nfPeople' ? '<span>人</span>' : ''}</div>`;
   const left = `<div class="card">
     <div class="ph" style="margin:0 0 6px">${dateNav('cd', d)}</div>
-    <div class="frow"><div class="flabel"><b><span class="letter sys">系</span>系統出單總額</b><small>${c.auto ? `今天 ${c.st.count} 筆訂單自動加總` : '這天沒有系統訂單，可手動填'}</small></div>${autoOrIn('system', c.system)}</div>
+    <div class="frow"><div class="flabel"><b><span class="letter sys">系</span>系統出單總額</b><small>${c.auto ? `${c.st.count} 筆訂單自動加總 · 內用 ${c.st.dineIn} · 外帶 ${c.st.dineOut}` : '這天沒有系統訂單，可手動填'}</small></div>${autoOrIn('system', c.system)}</div>
     <div class="frow"><div class="flabel"><b><span class="letter cash">A</span>現金總額</b><small>數完收銀機的現金後填入${c.auto ? `・系統現金 ${money(c.st.cash)}` : ''}</small></div>
       <div class="cash-in-wrap"><div class="money-in"><span>$</span><input data-cl="cash" value="${esc(c.cash)}" inputmode="numeric" size="1" placeholder="0"></div>
       ${c.auto ? `<button class="fill" data-act="clFill">帶入系統現金 ${money(c.st.cash)}</button>` : ''}</div></div>
@@ -745,9 +798,30 @@ function diffHTML(diff) {
   return `<div><span>差異金額</span><small>(A+B+C) − 系統出單總額</small></div><b class="money">${diff === 0 ? '0　剛好' : (diff > 0 ? '+' : '') + money(diff)}</b>`;
 }
 
+/* ----- 分類跳轉 ----- */
+const menuScroller = () => matchMedia('(max-width:699px)').matches ? $('#view') : $('.menu');
+function paintCat(k) { ui.cat = k; document.querySelectorAll('.cat').forEach((c, i) => c.classList.toggle('on', i === k)); }
+function jumpCat(k) {
+  const g = document.getElementById('g-' + k), sc = menuScroller(), head = $('.menu-head');
+  if (!g || !sc) return;
+  ui.jumping = Date.now();
+  const top = sc.scrollTop + g.getBoundingClientRect().top - sc.getBoundingClientRect().top - head.offsetHeight - 12;
+  sc.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  paintCat(k);
+}
+function syncCat() {
+  if (ui.tab !== 'order' || Date.now() - (ui.jumping || 0) < 700) return;
+  const head = $('.menu-head'), sc = menuScroller(); if (!head || !sc) return;
+  const gs = document.querySelectorAll('.grp'), lim = head.getBoundingClientRect().bottom + 16;
+  let k = 0; gs.forEach((g, i) => { if (g.getBoundingClientRect().top <= lim) k = i; });
+  if (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4) k = gs.length - 1;
+  if (k !== ui.cat) paintCat(k);
+}
+document.addEventListener('scroll', syncCat, true);
+
 /* ======================= 動作 ======================= */
 const ACT = {
-  tab: d => { ui.tab = d.tab; ui.sheet = false; render(); $('#view').scrollTop = 0; },
+  tab: d => { ui.tab = d.tab; ui.sheet = false; ui.cat = 0; render(); $('#view').scrollTop = 0; const m = $('.menu'); if (m) m.scrollTop = 0; },
   add: d => {
     const i = itemById(d.id); if (!i) return;
     if (i.track && avail(i) <= 0) return toast(i.name + ' 已經賣完了');
@@ -763,18 +837,20 @@ const ACT = {
   dec: d => { const l = ui.cart[d.i]; if (l.qty > 1) l.qty--; else ui.cart.splice(+d.i, 1); ui.tendered = 0; render(); },
   del: d => { const l = ui.cart.splice(+d.i, 1)[0]; ui.tendered = 0; render(); toast('已刪除 ' + l.name); },
   clear: async () => { if (await askConfirm('整張單清空？', '這張單上的品項會全部移除。', '清空', true)) { ui.cart = []; ui.tendered = 0; render(); } },
+  dine: d => { ui.dine = d.v; render(); },
+  jump: d => jumpCat(+d.k),
   pay: d => { ui.pay = d.pay; if (d.pay === 'nf' && ui.people < 1) ui.people = 1; render(); },
   ppl: d => { ui.people = Math.max(1, ui.people + +d.d); render(); },
   tender: d => { ui.tendered = +d.v; render(); },
   openSheet: () => { ui.sheet = true; render(); },
   closeSheet: () => { ui.sheet = false; render(); },
-  cancelEdit: () => { ui.editing = null; ui.cart = []; ui.pay = 'cash'; ui.people = 1; ui.tab = 'orders'; render(); },
+  cancelEdit: () => { ui.editing = null; ui.cart = []; ui.pay = 'cash'; ui.dine = null; ui.people = 1; ui.tab = 'orders'; render(); },
   checkout: () => checkout(),
   closeModal: () => closeModal(),
   printOrder: d => printOrder(db.orders.find(o => o.id === d.id)),
   editOrder: d => {
     const o = db.orders.find(o => o.id === d.id); if (!o) return;
-    ui.editing = o.id; ui.cart = o.lines.map(l => ({ ...l })); ui.pay = o.pay; ui.people = o.people || 1; ui.tendered = 0;
+    ui.editing = o.id; ui.cart = o.lines.map(l => ({ ...l })); ui.pay = o.pay; ui.dine = o.dine || null; ui.people = o.people || 1; ui.tendered = 0;
     ui.tab = 'order'; ui.sheet = matchMedia('(max-width:699px)').matches; render();
   },
   voidOrder: async d => {
@@ -879,27 +955,28 @@ function nextNo(d) {
 }
 function checkout() {
   if (!ui.cart.length) return;
+  if (!ui.dine) return toast('請先選內用或外帶');
   const lines = ui.cart.map(l => ({ itemId: l.itemId, name: l.name, price: l.price, qty: l.qty }));
   const total = lines.reduce((s, l) => s + l.price * l.qty, 0);
   let o;
   if (ui.editing) {
     o = db.orders.find(o => o.id === ui.editing);
     stockApply(o.lines, +1); stockApply(lines, -1);
-    Object.assign(o, { lines, total, pay: ui.pay, people: ui.pay === 'nf' ? ui.people : 0, editedAt: new Date().toISOString() });
+    Object.assign(o, { lines, total, pay: ui.pay, dine: ui.dine, people: ui.pay === 'nf' ? ui.people : 0, editedAt: new Date().toISOString() });
   } else {
     const d = today();
-    o = { id: uid(), no: nextNo(d), date: d, time: new Date().toISOString(), lines, total, pay: ui.pay, people: ui.pay === 'nf' ? ui.people : 0,
+    o = { id: uid(), no: nextNo(d), date: d, time: new Date().toISOString(), lines, total, pay: ui.pay, dine: ui.dine, people: ui.pay === 'nf' ? ui.people : 0,
       tendered: ui.pay === 'cash' && ui.tendered >= total ? ui.tendered : null, voided: false };
     db.orders.push(o); stockApply(lines, -1);
   }
   save();
   const wasEdit = !!ui.editing, tendered = ui.tendered, pay = ui.pay;
-  ui.cart = []; ui.editing = null; ui.pay = 'cash'; ui.people = 1; ui.tendered = 0; ui.sheet = false;
+  ui.cart = []; ui.editing = null; ui.pay = 'cash'; ui.dine = null; ui.people = 1; ui.tendered = 0; ui.sheet = false;
   if (wasEdit) { ui.tab = 'orders'; ui.ordDate = o.date; }
   render();
   const chg = pay === 'cash' && tendered >= total ? tendered - total : null;
-  openModal(`<div class="done"><div class="ok">${ic('check', 34, 3)}</div>
-    <div class="no">#${o.no}・${PAY[o.pay].label}${o.pay === 'nf' ? ' ' + o.people + ' 人' : ''}${wasEdit ? '・已修改' : ''}</div>
+  openModal(`<div class="done"><div class="ok">${ic('check', 28, 2.25)}</div>
+    <div class="no"><b>#${o.no}</b> · ${DINE[o.dine]} · ${PAY[o.pay].label}${o.pay === 'nf' ? ' ' + o.people + ' 人' : ''}${wasEdit ? ' · 已修改' : ''}</div>
     <div class="amt money">${money(total)}</div>
     ${chg !== null ? `<div class="chg">找零<b class="money">${money(chg)}</b></div>` : ''}
     <div class="mfoot"><button class="btn ghost" data-act="printOrder" data-id="${o.id}">${ic('printer', 18)}列印明細</button><button class="btn" data-act="nextOrder">${wasEdit ? '好' : '下一單'}</button></div></div>`);
@@ -1037,7 +1114,7 @@ function btErr(e) {
 }
 async function sendCanvas(cv, opt) {
   toast('列印中…');
-  try { await btSend(escpos(cv, opt)); toast('已送出列印 ✓'); }
+  try { await btSend(escpos(cv, opt)); toast('已送出列印'); }
   catch (e) { BT.ch = null; paintChip(); toast('列印失敗，改用預覽'); showPreview(cv); }
 }
 function showPreview(cv) {
@@ -1065,6 +1142,7 @@ const dt = iso => { const d = new Date(iso); return `${d.getFullYear()}/${pad(d.
 function printOrder(o, opt) {
   if (!o) return;
   const rows = [{ t: 'title', s: 'LIFE CAFÉ' }, { t: 'center', s: dt(o.time), z: 20 }, { t: 'gap', h: 4 },
+    ...(o.dine ? [{ t: 'center', s: DINE[o.dine], z: 30, b: true }] : []),
     { t: 'lr', l: '訂單 #' + o.no, r: PAY[o.pay].label + (o.pay === 'nf' ? ' ' + o.people + '人' : ''), b: true }, { t: 'hr' }];
   o.lines.forEach(l => rows.push({ t: 'lr', l: l.name + (l.qty > 1 ? ' ×' + l.qty : ''), r: money(l.price * l.qty), sub: l.qty > 1 ? `　單價 ${money(l.price)}` : '' }));
   rows.push({ t: 'hr' }, { t: 'big', l: '合計', r: money(o.total) });
@@ -1077,7 +1155,7 @@ function printClosing() {
   const c = ui.cl, { abc, diff } = clCalc(), d = c.date;
   const rows = [{ t: 'title', s: 'LIFE CAFÉ' }, { t: 'center', s: '營業結帳單', z: 26, b: true }, { t: 'center', s: d.replace(/-/g, '/') + '（' + wd(d).slice(1) + '）', z: 22 }, { t: 'hr' },
     { t: 'lr', l: '系統出單總額', r: money(c.system), b: true }];
-  if (c.auto) rows.push({ t: 'text', s: `　有效訂單 ${c.st.count} 筆`, z: 19 });
+  if (c.auto) rows.push({ t: 'text', s: `　有效訂單 ${c.st.count} 筆（內用 ${c.st.dineIn}・外帶 ${c.st.dineOut}）`, z: 19 });
   rows.push({ t: 'hr' }, { t: 'lr', l: 'A 現金總額', r: money(toInt(c.cash)) }, { t: 'lr', l: 'B 牧者接待', r: money(c.pastor) },
     { t: 'lr', l: `C 新朋友 ${toInt(c.nfPeople)} 人`, r: money(c.nfAmount) }, { t: 'hr' }, { t: 'big', l: 'A+B+C', r: money(abc) },
     { t: 'lr', l: '差異金額', r: (diff > 0 ? '+' : '') + money(diff), b: true }, { t: 'hr' });
@@ -1146,8 +1224,8 @@ const itemRow = (i, k) => ({ id: i.id, grp: i.group, name: i.name, price: toInt(
   paper: i.paper || '', micro: i.micro || '', oven: i.oven || '', sort: k, deleted: !!i.deleted });
 const itemFrom = r => ({ id: r.id, group: r.grp, name: r.name, price: r.price, stock: r.stock, track: r.track, active: r.active, paper: r.paper, micro: r.micro, oven: r.oven, deleted: r.deleted });
 const orderRow = o => ({ id: o.id, no: o.no, date: o.date, time: o.time, pay: o.pay, people: o.people || 0, total: o.total, tendered: o.tendered ?? null,
-  voided: !!o.voided, edited_at: o.editedAt || null, lines: o.lines });
-const orderFrom = r => ({ id: r.id, no: r.no, date: r.date, time: r.time, pay: r.pay, people: r.people, total: r.total, tendered: r.tendered, voided: r.voided, editedAt: r.edited_at || undefined, lines: r.lines });
+  voided: !!o.voided, edited_at: o.editedAt || null, lines: o.lines, dine: o.dine || null });
+const orderFrom = r => ({ id: r.id, no: r.no, date: r.date, time: r.time, pay: r.pay, people: r.people, total: r.total, tendered: r.tendered, voided: r.voided, editedAt: r.edited_at || undefined, lines: r.lines, dine: r.dine || undefined });
 const closingRow = c => ({ date: c.date, cash: c.cash === '' || c.cash == null ? null : toInt(c.cash), pastor: toInt(c.pastor), nf_people: toInt(c.nfPeople), nf_amount: toInt(c.nfAmount),
   system: toInt(c.system), cashier: c.cashier || '', checker: c.checker || '', note: c.note || '', saved_at: c.savedAt || null, manual: !!c.manual });
 const closingFrom = r => ({ date: r.date, cash: r.cash, pastor: r.pastor, nfPeople: r.nf_people, nfAmount: r.nf_amount, system: r.system, cashier: r.cashier, checker: r.checker, note: r.note, savedAt: r.saved_at, manual: r.manual });
