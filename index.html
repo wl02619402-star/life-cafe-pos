@@ -156,6 +156,12 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .tend button.on{background:var(--cash);color:#fff;box-shadow:none}
 .change{margin-left:auto;font-size:13px;color:var(--ink2)}
 .change b{font-family:var(--mono);font-size:18px;font-weight:600;color:var(--cash);margin-left:4px}
+.change .short,.change .short b{color:var(--red)}
+.cashbox{display:flex;flex-direction:column;gap:8px}
+.tin{flex:1;max-width:220px;background:var(--card)}
+.tin input{width:100%;font-size:17px;text-align:left}
+.tin input::placeholder{color:var(--mute);font-weight:400;font-size:15px}
+.tin.on{box-shadow:inset 0 0 0 1.5px var(--cash)}
 .go{height:56px;border-radius:12px;background:var(--esp);color:#fff;font-size:18px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
 .go:disabled{background:#E3DCD0;color:var(--ink2)}
 .go:not(:disabled):active{transform:scale(.98)}
@@ -576,6 +582,12 @@ function viewOrder() {
   </div>
   <div class="cartbar ${n ? '' : 'empty'}"><button data-act="openSheet"><span class="n">${n}</span><span>${n ? '查看這張單' : '還沒點餐'}</span><b class="money">${money(total)}</b></button></div>`;
 }
+function changeHTML(total) {
+  const t = ui.tendered;
+  if (!t) return '';
+  if (t >= total) return `找零<b class="money">${money(t - total)}</b>`;
+  return `<span class="short">還差<b class="money">${money(total - t)}</b></span>`;
+}
 function tenderOpts(total) {
   const o = [total, Math.ceil(total / 100) * 100, 500, 1000].filter(v => v >= total);
   return [...new Set(o)].slice(0, 4);
@@ -602,9 +614,13 @@ function ticketHTML() {
       <div class="step"><button data-act="ppl" data-d="-1" aria-label="少一人">${ic('minus', 18, 2)}</button><span class="num">${ui.people}</span><button data-act="ppl" data-d="1" aria-label="多一人">${ic('plus', 18, 2)}</button></div> 人</div>`;
   } else if (ui.pay === 'cash' && total > 0) {
     const chg = ui.tendered >= total ? ui.tendered - total : null;
-    payExtra = `<div class="payrow">收現
-      <div class="tend">${tenderOpts(total).map(v => `<button class="${ui.tendered === v ? 'on' : ''}" data-act="tender" data-v="${v}">${v === total ? '剛好' : money(v)}</button>`).join('')}</div>
-      <span class="change">${chg !== null ? `找零<b class="money">${money(chg)}</b>` : ''}</span></div>`;
+    const opts = tenderOpts(total), custom = ui.tendered && !opts.includes(ui.tendered) ? ui.tendered : '';
+    payExtra = `<div class="cashbox">
+      <div class="payrow">收現
+        <div class="tend">${opts.map(v => `<button class="${ui.tendered === v ? 'on' : ''}" data-act="tender" data-v="${v}">${v === total ? '剛好' : money(v)}</button>`).join('')}</div></div>
+      <div class="payrow">
+        <label class="money-in tin ${custom ? 'on' : ''}"><span>$</span><input data-tender value="${custom}" inputmode="numeric" enterkeyhint="done" placeholder="輸入收到的金額" size="1" aria-label="收到的現金"></label>
+        <span class="change" id="chg">${changeHTML(total)}</span></div></div>`;
   }
   const ready = ui.cart.length && ui.dine;
   const goText = !ui.cart.length ? '結帳' : !ui.dine ? '先選內用或外帶' : (ed ? '儲存修改' : '結帳');
@@ -924,6 +940,12 @@ document.addEventListener('input', e => {
     $('#clAbc').textContent = money(abc);
     const el = $('#clDiff'); el.className = 'diff ' + (diff === 0 ? 'ok' : 'bad'); el.innerHTML = diffHTML(diff);
   }
+  if (t.dataset.tender !== undefined) {
+    ui.tendered = toInt(t.value);
+    $('#chg').innerHTML = changeHTML(cartTotal());
+    t.parentElement.classList.toggle('on', ui.tendered > 0);
+    document.querySelectorAll('.tend button').forEach(b => b.classList.toggle('on', +b.dataset.v === ui.tendered));
+  }
   if (t.dataset.e !== undefined && ui.edit) ui.edit[t.dataset.e] = t.value;
   if (t.dataset.set !== undefined) { db.settings[t.dataset.set] = t.value; save(); }
 });
@@ -933,7 +955,7 @@ document.addEventListener('change', e => {
   if (t.dataset.active) { const i = itemById(t.dataset.active); i.active = t.checked; save(); render(); }
   if (t.dataset.etrack !== undefined) { ui.edit.track = t.checked; openModal(itemModal()); }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-stock]')) e.target.blur(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-stock],[data-tender]')) e.target.blur(); });
 $('#modalBg').addEventListener('click', e => { if (e.target.id === 'modalBg' && !ui.modalLock) closeModal(); });
 $('#importFile').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
