@@ -930,6 +930,7 @@ const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
 const tmin = iso => { const d = new Date(iso); return d.getHours() * 60 + d.getMinutes(); };
 const hhmm = m => pad(Math.floor(m / 60)) + ':' + pad(Math.round(m) % 60);
 const toMin = s => { const [h, m] = String(s || '').split(':').map(Number); return isNaN(h) ? null : h * 60 + (m || 0); };
+const OPEN = [7 * 60, 14 * 60];
 const services = () => (db.settings.services && db.settings.services.length === 2 ? db.settings.services : ['09:00', '11:00']);
 function periodLabel(m) {
   const [a, b] = services().map(toMin);
@@ -1034,12 +1035,12 @@ function viewStats() {
     <div class="wk">${days.map((d, k) => `<div class="wk-c ${k === days.length - 1 ? 'last' : ''}" title="${md(d)} ${money(vals[k])}・${A.dayTot[d].count} 單"><span class="wk-v">${money(vals[k])}</span><span class="wk-b" style="height:${Math.max(2, vals[k] / vmax * 100)}%"></span></div>`).join('')}</div>
     <div class="wk-x">${days.map(d => `<span>${md(d)}</span>`).join('')}</div></div>`;
 
-  // 什麼時候最忙
+  // 什麼時候最忙（營業時間 07:00–14:00 一定全部列出，沒單的時段也看得到）
   const ks = Object.keys(A.slots).map(Number).sort((a, b) => a - b);
   const svc = services().map(toMin);
   let peak = '';
   if (ks.length) {
-    const lo = Math.min(ks[0], ...svc.map(m => Math.floor(m / 30) * 30)), hi = ks[ks.length - 1];
+    const lo = Math.min(OPEN[0], ks[0], ...svc.map(m => Math.floor(m / 30) * 30)), hi = Math.max(OPEN[1] - 30, ks[ks.length - 1]);
     const rows = []; for (let m = lo; m <= hi; m += 30) rows.push(m);
     const pmax = Math.max(...rows.map(m => A.slots[m] || 0));
     peak = `<div class="card"><h2>什麼時候最忙</h2><p class="sub-h">平均每個週日、每半小時有幾單</p>
