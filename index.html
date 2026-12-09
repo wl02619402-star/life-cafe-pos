@@ -229,14 +229,6 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .datenav .d{min-width:112px;text-align:center;font-weight:600;font-size:16px;font-variant-numeric:tabular-nums}
 .datenav .d small{font-size:13px;color:var(--mute);font-weight:400;margin-left:4px}
 .muted{color:var(--mute)}
-.open-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 14px;margin-bottom:12px;border-radius:10px;background:#F4E6C8;color:#6B4A12;font-size:14px;font-weight:500;text-align:left}
-.open-strip b{font-weight:600;white-space:nowrap}
-.od-sub{font-size:14px;color:var(--ink2);margin:0 0 4px;line-height:1.6}
-.od-g{font-size:13px;color:var(--mute);margin:16px 0 2px;padding-bottom:6px;border-bottom:1px solid var(--line)}
-.od-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
-.od-row span{font-size:15px;min-width:0}
-.od-row.zero span{color:var(--mute)}
-.od .mfoot{position:sticky;bottom:-24px;background:var(--card);margin:16px -24px -24px;padding:12px 24px 24px;border-top:1px solid var(--line)}
 .alert{background:#F8E7E1;color:#8E2612;border-radius:10px;padding:12px 16px;font-weight:500;font-size:14px;margin-bottom:12px;line-height:1.6}
 
 /* orders */
@@ -669,7 +661,6 @@ function viewOrder() {
   return `<div class="pos">
     <section class="menu">
       <div class="menu-head">
-        ${needOpen() ? `<button class="open-strip" data-act="openDay"><span>今天還沒填點心數量</span><b>今天開店</b></button>` : ''}
         <div class="daystrip">今天 ${md(today())} ${wd(today())}<span>·</span>已結 <b class="num">${st.count}</b> 筆<span>·</span><b class="money">${money(st.system)}</b></div>
         <div class="cats">${cats}</div>
       </div>
@@ -800,7 +791,7 @@ function viewInv() {
       </div>`).join('') + '</div>';
   }).join('');
   return `<div class="page" style="max-width:760px">
-    <div class="ph"><h1>庫存</h1><span class="sp"></span><button class="btn ghost" data-act="openDay">今天開店</button><button class="btn ghost" data-act="invFoldAll">${allShut ? '全部展開' : '全部收合'}</button><button class="btn" data-act="invNew">新增品項</button></div>
+    <div class="ph"><h1>庫存</h1><span class="sp"></span><button class="btn ghost" data-act="invFoldAll">${allShut ? '全部展開' : '全部收合'}</button><button class="btn" data-act="invNew">新增品項</button></div>
     ${lows.length ? `<div class="alert">快賣完了：${lows.map(i => esc(i.name) + ' 剩 ' + i.stock).join('、')}</div>` : ''}
     <p class="muted" style="margin:0 0 4px;font-size:14px">結帳時會自動扣庫存，作廢訂單會加回來。進貨或盤點時直接改數字。</p>
     ${secs}
@@ -1226,7 +1217,6 @@ document.addEventListener('input', e => {
     document.querySelectorAll('.tend button').forEach(b => b.classList.toggle('on', +b.dataset.v === ui.tendered));
   }
   if (t.dataset.tag !== undefined) { ui.tag = t.value.trim(); t.parentElement.classList.toggle('on', !!ui.tag); }
-  if (t.dataset.od !== undefined && ui.openQty) { const digits = t.value.replace(/\D/g, '').slice(0, 3); if (digits !== t.value) t.value = digits; ui.openQty[t.dataset.od] = toInt(digits); t.closest('.od-row').classList.toggle('zero', !toInt(digits)); }
   if (t.dataset.tender !== undefined || t.dataset.tag !== undefined) saveDraft();
   if (t.dataset.e !== undefined && ui.edit) ui.edit[t.dataset.e] = t.value;
   if (t.dataset.set !== undefined) { db.settings[t.dataset.set] = t.value; save(); }
@@ -1238,7 +1228,7 @@ document.addEventListener('change', e => {
   if (t.dataset.active) { const i = itemById(t.dataset.active); i.active = t.checked; save(); render(); }
   if (t.dataset.etrack !== undefined) { ui.edit.track = t.checked; openModal(itemModal()); }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-stock],[data-tender],[data-tag],[data-od]')) e.target.blur(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-stock],[data-tender],[data-tag]')) e.target.blur(); });
 $('#modalBg').addEventListener('click', e => { if (e.target.id === 'modalBg' && !ui.modalLock) closeModal(); });
 $('#importFile').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -1764,46 +1754,12 @@ function restoreDraft() {
 window.addEventListener('pagehide', saveDraft);
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveDraft(); });
 
-/* ======================= 今天開店：一次填好今天各點心的數量 ======================= */
-const needOpen = () => dow(today()) === 0 && db.settings.opened !== today() && db.items.some(i => i.track);
-function openDayHTML() {
-  const its = db.items.filter(i => i.track);
-  if (!ui.openQty) ui.openQty = Object.fromEntries(its.map(i => [i.id, i.active ? i.stock : 0]));
-  const gs = groupList().filter(g => its.some(i => i.group === g));
-  return `<div class="od"><h3>今天開店</h3>
-    <p class="od-sub">填今天每樣點心有幾個。填 0 的會先下架，不會出現在點餐畫面。</p>
-    ${gs.map(g => `<div class="od-g">${esc(gLabel(g))}</div>` + its.filter(i => i.group === g).map(i => { const q = ui.openQty[i.id] || 0; return `
-      <div class="od-row ${q ? '' : 'zero'}"><span>${esc(i.name)}</span>
-        <div class="step"><button data-act="odStep" data-id="${i.id}" data-d="-1" aria-label="減少">${ic('minus', 18, 2)}</button><input class="num" data-od="${i.id}" value="${q}" inputmode="numeric" size="1"><button data-act="odStep" data-id="${i.id}" data-d="1" aria-label="增加">${ic('plus', 18, 2)}</button></div></div>`; }).join('')).join('')}
-    <div class="mfoot"><button class="btn ghost" data-act="odLater">等一下再填</button><button class="btn" data-act="odGo">開始營業</button></div></div>`;
-}
-function maybeOpenDay() {
-  if (!needOpen() || ui.openLater || ui.done || ui.tab !== 'order' || $('#modalBg').classList.contains('open')) return;
-  if (dayOrders(today()).some(o => !o.voided)) return;   // 今天已經有單了，只留上方提醒
-  ACT.openDay();
-}
-Object.assign(ACT, {
-  openDay: () => { ui.openQty = null; openModal(openDayHTML()); },
-  odStep: d => {
-    const q = Math.max(0, (ui.openQty[d.id] || 0) + +d.d); ui.openQty[d.id] = q;
-    const inp = document.querySelector(`[data-od="${d.id}"]`); if (inp) { inp.value = q; inp.closest('.od-row').classList.toggle('zero', !q); }
-  },
-  odLater: () => { ui.openLater = true; ui.openQty = null; closeModal(); render(); },
-  odGo: () => {
-    let n = 0;
-    db.items.filter(i => i.track).forEach(i => { const q = Math.max(0, ui.openQty[i.id] || 0); i.stock = q; i.active = q > 0; n += q; });
-    db.settings.opened = today(); ui.openQty = null; ui.openLater = false;
-    save(); closeModal(); render();
-    toast(`開店完成，今天點心共 ${n} 個`);
-  }
-});
-
 if (TEST) $('#testbar').hidden = false;
 const restored = restoreDraft();
 render();
 if (restored === 'done') openModal(doneHTML());
 else if (restored === 'cart') toast(ui.editing ? '剛剛在改的單還在，可以繼續改' : '上一張還沒結帳的單還在，接著點就好');
-boot().finally(maybeOpenDay);
+boot();
 </script>
 </body>
 </html>
