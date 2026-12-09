@@ -364,7 +364,7 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .done .ok{width:56px;height:56px;border-radius:50%;background:var(--esp);color:var(--crema);display:grid;place-items:center;margin:0 auto 12px}
 .done .no{font-size:14px;color:var(--ink2)}
 .done-msg{font-size:14px;color:var(--ink2);margin:16px 0 0}
-.done-msg.ok{color:var(--cash)}
+.done-msg.sent{color:var(--cash)} .done-msg.skipped{color:var(--mute)}
 .done .skip{margin-top:12px;height:44px;padding:0 12px;font-size:14px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
 .done-tag{font-size:16px;color:var(--ink2);margin-bottom:4px}.done-tag b{font-size:28px;font-weight:600;color:var(--ink);margin:0 2px}
 .done .no b{font-weight:600;color:var(--ink)}
@@ -1284,7 +1284,7 @@ function doneHTML() {
     <div class="no"><b>#${o.no}</b> · ${DINE[o.dine]} · ${PAY[o.pay].label}${o.pay === 'nf' ? ' ' + o.people + ' 人' : ''}${d.wasEdit ? ' · 已修改' : ''}</div>
     <div class="amt money">${money(o.total)}</div>
     ${d.chg !== null ? `<div class="chg">找零<b class="money">${money(d.chg)}</b></div>` : ''}
-    ${d.printed ? `<p class="done-msg ok">${d.printed === 'skip' ? '這張沒有印明細' : '明細已送出列印'}</p>
+    ${d.printed ? `<p class="done-msg ${d.printed === 'skip' ? 'skipped' : 'sent'}">${d.printed === 'skip' ? '這張沒有印明細' : '明細已送出列印'}</p>
       <div class="mfoot"><button class="btn ghost" data-act="donePrint">再印一張</button><button class="btn" data-act="nextOrder">${d.wasEdit ? '好' : '下一單'}</button></div>`
     : `<p class="done-msg">${d.wasEdit ? '這張單改過了，' : ''}先印明細給出餐的人，印完才能接下一單</p>
       <div class="mfoot"><button class="btn" data-act="donePrint" ${d.busy ? 'disabled' : ''}>${d.busy ? '列印中…' : '列印明細'}</button></div>
