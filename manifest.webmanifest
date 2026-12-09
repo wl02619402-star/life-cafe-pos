@@ -1,0 +1,11 @@
+{
+  "id": "/life-cafe-pos/",
+  "name": "LIFE CAFÉ 收銀",
+  "short_name": "LIFE CAFÉ",
+  "start_url": "/life-cafe-pos/",
+  "scope": "/life-cafe-pos/",
+  "display": "standalone",
+  "background_color": "#241B15",
+  "theme_color": "#241B15",
+  "lang": "zh-Hant-TW"
+}
