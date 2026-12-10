@@ -95,6 +95,8 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .fold-sum em{font-style:normal;color:var(--red);font-weight:600}
 .grp::after{content:"";flex:1;height:1px;background:var(--line2);align-self:center}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:12px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:12px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tile{position:relative;text-align:left;background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);border-radius:10px;
   padding:12px;min-height:96px;display:flex;flex-direction:column;gap:4px}
 .tile:hover{box-shadow:inset 0 0 0 1px rgba(31,27,22,.28)}
@@ -521,26 +523,33 @@ const gLabel = g => GROUP_LABEL[g] || g;
 const TEST = /[?&]test\b/.test(location.search);
 const KEY = TEST ? 'lifecafe-pos-test' : 'lifecafe-pos-v1';
 function seed() {
-  const I = (group, name, price, paper, micro, oven) => ({ id: uid(), group, name, price, stock: 10, track: true, active: true, paper, micro, oven });
-  const D = (name, price) => ({ id: uid(), group: '飲品', name, price, stock: 0, track: false, active: true, paper: '', micro: '', oven: '' });
+  let n = 0; const id = () => 'item' + String(++n).padStart(2, '0');
+  const I = (group, name, price, paper, micro, oven, i = id()) => ({ id: i, group, name, price, stock: 10, track: true, active: true, paper, micro, oven });
+  const D = (name, price, i = id(), group = '飲品') => ({ id: i, group, name, price, stock: 0, track: false, active: true, paper: '', micro: '', oven: '' });
+  // 編號跟雲端一致（蟹蘿雙拼靠編號扣兩樣庫存）
   const items = [
-    D('拿鐵', 85), D('美式', 60), D('早餐茶', 50), D('鮮奶茶', 60), D('榛果拿鐵', 95), D('海鹽焦糖拿鐵', 95),
-    I('固定','蟹殼黃',60,'鹹','1分30秒','4分（2分翻面）'),
-    I('固定','蘿蔔絲餅',60,'鹹','1分30秒','4分'),
-    I('固定','蘑菇起司',70,'鹹','2分','2分'),
-    I('固定','起司牛肉捲',80,'鹹','2分','2分'),
-    I('固定','小青蔥&鹹豬肉',80,'','1分','1分30秒'),
-    I('A','葡萄乾司康',60,'','40秒',''),
-    I('A','桂圓核桃',70,'','1分','1分（待確認）'),
-    I('A','初見蔓乳酪',70,'','1分30秒','2分'),
-    I('A','焦烤糖層層疊',70,'','1分','1分30秒'),
-    I('A','法頌珍珠可可',70,'','1分','1分30秒'),
-    I('B','青羅勒乳酪',70,'','1分','1分30秒'),
-    I('B','糖酥蘋果派',70,'甜','1分','2分'),
-    I('B','巧克力布朗尼',60,'','',''),
-    I('B','肉桂捲',70,'','1分','1分30秒'),
-    I('B','法式緞乳酪',70,'','1分','1分30秒'),
-    I('B','果醬烤土司',50,'','烤麵包機','奶油＋1分30秒')
+    D('冰美式', 60, 'item02'), D('熱美式', 60, 'item23'), D('冰拿鐵', 85, 'item01'), D('熱拿鐵', 85, 'item24'),
+    D('冰榛果拿鐵', 95, 'item05'), D('熱榛果拿鐵', 95, 'item25'), D('冰焦糖拿鐵', 95, 'item06'), D('熱焦糖拿鐵', 95, 'item26'),
+    D('冰早餐茶', 45, 'item03'), D('熱早餐茶', 45, 'item27'), D('冰鮮奶茶', 65, 'item04'), D('熱鮮奶茶', 65, 'item28'),
+    D('冰小農鮮奶', 50, 'item29'), D('熱小農鮮奶', 50, 'item30'), D('鮮乳/瓶', 75, 'item31'),
+    I('固定','蟹殼黃',90,'鹹','1分30秒','4分（2分翻面）','item07'),
+    I('固定','蘿蔔絲酥餅',90,'鹹','1分30秒','4分','item08'),
+    D('蟹蘿雙拼', 90, 'item32', '固定'),
+    I('固定','蘑菇起司',90,'鹹','2分','2分','item09'),
+    I('固定','起司牛肉捲',95,'鹹','2分','2分','item10'),
+    I('固定','小青蔥&鹹豬肉',95,'','1分','1分30秒','item11'),
+    I('A','葡萄乾司康',90,'','40秒','','item12'),
+    I('A','桂圓核桃',70,'','1分','1分（待確認）','item13'),
+    I('A','初見蔓乳酪',95,'','1分30秒','2分','item14'),
+    I('A','焦烤糖層層疊',70,'','1分','1分30秒','item15'),
+    I('A','法頌可可珍珠',90,'','1分','1分30秒','item16'),
+    I('B','青羅勒乳酪',70,'','1分','1分30秒','item17'),
+    I('B','糖酥蘋果派',95,'甜','1分','2分','item18'),
+    I('B','巧克力布朗尼',90,'','','','item19'),
+    I('B','肉桂捲',80,'','1分','1分30秒','item20'),
+    I('B','法式緞乳酪',90,'','1分','1分30秒','item21'),
+    I('B','奶油果醬烤吐司',70,'','烤麵包機','奶油＋1分30秒','item22'),
+    D('環保杯優惠', -5, 'item33', '優惠'), D('同工優惠', -5, 'item34', '優惠')
   ];
   const closings = {};   // 過去的結帳紀錄存在雲端，輸入收銀密碼後會載入
   return { v: 1, items, deletedItems: [], orders: [], closings, settings: { autoPrint: false, drawer: false, footer: '謝謝光臨，願你今天被祝福' } };
@@ -570,14 +579,19 @@ function groupList() {
   return base;
 }
 const cartQty = id => ui.cart.filter(l => l.itemId === id).reduce((s, l) => s + l.qty, 0);
+// 組合品項：賣一份就扣裡面每一樣各 1 個（蟹蘿雙拼＝蟹殼黃＋蘿蔔絲酥餅）
+const COMBO = { item32: ['item07', 'item08'] };
+const comboOf = i => (COMBO[i.id] || []).map(itemById).filter(Boolean);
+const tracked = i => i.track || comboOf(i).some(p => p.track);
+const useQty = (lines, id) => lines.reduce((s, l) => s + (l.itemId === id || (COMBO[l.itemId] || []).includes(id) ? l.qty : 0), 0);
 const cartTotal = () => ui.cart.reduce((s, l) => s + l.price * l.qty, 0);
 const cartCount = () => ui.cart.reduce((s, l) => s + l.qty, 0);
 function origQty(id) {
   if (!ui.editing) return 0;
   const o = db.orders.find(o => o.id === ui.editing);
-  return o ? o.lines.filter(l => l.itemId === id).reduce((s, l) => s + l.qty, 0) : 0;
+  return o ? useQty(o.lines, id) : 0;
 }
-const avail = i => i.track ? i.stock + origQty(i.id) - cartQty(i.id) : Infinity;
+const avail = i => { const ps = comboOf(i); if (ps.length) return Math.min(...ps.map(avail)); return i.track ? i.stock + origQty(i.id) - useQty(ui.cart, i.id) : Infinity; };
 function heatOnly(i) {
   if (i.group === '飲品') return '';
   const p = [];
@@ -642,11 +656,23 @@ function render() {
 }
 
 /* ----- 點餐 ----- */
+// 冰／熱同一種飲品兩格並排，不會被換行拆開
+function gridHTML(its) {
+  const pairs = [], single = [], used = new Set();
+  its.forEach(i => {
+    if (used.has(i.id)) return;
+    const m = /^冰(.+)$/.exec(i.name), hot = m && its.find(j => j.name === '熱' + m[1] && !used.has(j.id));
+    if (hot) { pairs.push([i, hot]); used.add(i.id); used.add(hot.id); } else single.push(i);
+  });
+  if (!pairs.length) return `<div class="grid">${its.map(tile).join('')}</div>`;
+  return `<div class="pgrid">${pairs.map(p => `<div class="pair">${p.map(tile).join('')}</div>`).join('')}</div>`
+    + (single.length ? `<div class="grid" style="margin-top:12px">${single.map(tile).join('')}</div>` : '');
+}
 function tile(i) {
-  const q = cartQty(i.id), av = avail(i), out = i.track && av <= 0, low = i.track && av > 0 && av <= 3;
+  const q = cartQty(i.id), av = avail(i), tr = tracked(i), out = tr && av <= 0, low = tr && av > 0 && av <= 3;
   return `<button class="tile ${q ? 'has' : ''} ${out ? 'out' : ''}" data-act="add" data-id="${i.id}" ${out ? 'aria-disabled="true"' : ''}>
     <span class="t-name">${esc(i.name)}</span>
-    <span class="t-foot"><span class="t-price money">${i.price ? money(i.price) : '<small>未定價</small>'}</span>${i.track ? `<span class="t-stock ${low ? 'low' : ''}">${out ? '' : '剩 ' + av}</span>` : ''}</span>
+    <span class="t-foot"><span class="t-price money">${i.price ? money(i.price) : '<small>未定價</small>'}</span>${tr ? `<span class="t-stock ${low ? 'low' : ''}">${out ? '' : '剩 ' + av}</span>` : ''}</span>
     ${q ? `<span class="t-qty">${q}</span>` : ''}${out ? '<span class="stamp">售完</span>' : ''}
   </button>`;
 }
@@ -655,7 +681,7 @@ function viewOrder() {
   const groups = groupList().map(g => [g, db.items.filter(i => i.group === g && i.active)]).filter(([, its]) => its.length);
   if (ui.cat >= groups.length) ui.cat = 0;
   const cats = groups.map(([g, its], k) => `<button class="cat ${k === ui.cat ? 'on' : ''}" data-act="jump" data-k="${k}">${esc(gLabel(g))}</button>`).join('');
-  const menu = groups.map(([g, its], k) => `<div class="grp" id="g-${k}"><b>${esc(gLabel(g))}</b></div><div class="grid">${its.map(tile).join('')}</div>`).join('')
+  const menu = groups.map(([g, its], k) => `<div class="grp" id="g-${k}"><b>${esc(gLabel(g))}</b></div>${gridHTML(its)}`).join('')
     || `<div class="empty-big">還沒有上架的品項<br>到「庫存」新增或上架</div>`;
   const n = cartCount(), total = cartTotal();
   return `<div class="pos">
@@ -786,7 +812,7 @@ function viewInv() {
         <button class="inv-name" data-act="invEdit" data-id="${i.id}"><b>${esc(i.name)}${ic('pencil', 14)}</b>
           <small>${money(i.price)}・今天賣出 ${(sold[i.id] || {}).qty || 0} 個</small></button>
         ${i.track ? `<div class="step"><button data-act="stock" data-id="${i.id}" data-d="-1" aria-label="減少">${ic('minus', 18, 2)}</button><input class="num ${i.stock <= 3 ? 'low' : ''}" data-stock="${i.id}" value="${i.stock}" inputmode="numeric" size="1"><button data-act="stock" data-id="${i.id}" data-d="1" aria-label="增加">${ic('plus', 18, 2)}</button></div>`
-                  : `<span class="nostock">不計庫存</span>`}
+                  : `<span class="nostock">${comboOf(i).length ? '扣' + comboOf(i).map(p => esc(p.name)).join('＋') + '各 1 個' : '不計庫存'}</span>`}
         <label class="sw"><input type="checkbox" data-active="${i.id}" ${i.active ? 'checked' : ''}><span></span><em>${i.active ? '上架' : '下架'}</em></label>
       </div>`).join('') + '</div>';
   }).join('');
@@ -1090,14 +1116,14 @@ const ACT = {
   tab: d => { ui.tab = d.tab; ui.sheet = false; ui.cat = 0; render(); $('#view').scrollTop = 0; const m = $('.menu'); if (m) m.scrollTop = 0; },
   add: d => {
     const i = itemById(d.id); if (!i) return;
-    if (i.track && avail(i) <= 0) return toast(i.name + ' 已經賣完了');
+    if (tracked(i) && avail(i) <= 0) return toast(i.name + ' 已經賣完了');
     const l = ui.cart.find(l => l.itemId === i.id);
     if (l) l.qty++; else ui.cart.push({ itemId: i.id, name: i.name, price: i.price, qty: 1 });
     ui.tendered = 0; render();
   },
   inc: d => {
     const l = ui.cart[d.i], it = itemById(l.itemId);
-    if (it && it.track && avail(it) <= 0) return toast(l.name + ' 庫存不夠了');
+    if (it && tracked(it) && avail(it) <= 0) return toast(l.name + ' 庫存不夠了');
     l.qty++; ui.tendered = 0; render();
   },
   dec: d => { const l = ui.cart[d.i]; if (l.qty > 1) l.qty--; else ui.cart.splice(+d.i, 1); ui.tendered = 0; render(); },
@@ -1241,7 +1267,8 @@ $('#importFile').addEventListener('change', async e => {
 });
 
 function stockApply(lines, sign) {
-  lines.forEach(l => { const i = itemById(l.itemId); if (i && i.track) i.stock = Math.max(0, i.stock + sign * l.qty); });
+  lines.forEach(l => { const i = itemById(l.itemId); if (!i) return;
+    const ps = comboOf(i); (ps.length ? ps : [i]).forEach(p => { if (p.track) p.stock = Math.max(0, p.stock + sign * l.qty); }); });
 }
 function nextNo(d) {
   const n = dayOrders(d).reduce((m, o) => Math.max(m, parseInt(o.no, 10) || 0), 0) + 1;
