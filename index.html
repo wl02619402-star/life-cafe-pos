@@ -452,6 +452,26 @@ main{flex:1;min-height:0;overflow:auto}
   #printArea img{width:58mm;display:block}
 }
 
+
+/* 收現數字鍵盤 */
+.padbtn{height:48px;padding:0 14px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);display:flex;align-items:center;font-size:15px;color:var(--mute);text-align:left}
+.padbtn b{font-size:18px;font-weight:600;color:var(--ink)}
+.padbtn.on{box-shadow:inset 0 0 0 1.5px var(--esp)}
+.pad{display:flex;flex-direction:column;gap:12px;width:min(360px,100%);margin:0 auto}
+.pad-sum,.pad-disp{display:flex;align-items:baseline;justify-content:space-between}
+.pad-sum span,.pad-disp span{font-size:15px;color:var(--ink2)}
+.pad-sum b{font-size:22px;font-weight:600}
+.pad-disp{padding:12px 16px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--esp)}
+.pad-disp b{font-size:36px;font-weight:600;line-height:1.1}
+.pad-disp b.empty{color:var(--mute)}
+.pad-chg{min-height:24px;text-align:right;font-size:15px;color:var(--ink2)}
+.pad-chg b{font-size:22px;font-weight:600;color:var(--cash);margin-left:4px}
+.pad-chg .short,.pad-chg .short b{color:var(--red)}
+.pad-quick{display:flex;gap:8px}
+.pad-quick button{flex:1;height:48px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
+.pad-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pad-keys button{height:64px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);font-size:26px;font-weight:500;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.pad-keys button:active,.pad-quick button:active{background:var(--raised);transform:scale(.97)}
 /* ---------- 直式 iPad（iPad mini 768、一般 iPad 810–834）：標題列分兩行、字放大、右邊訂單窄一點 ---------- */
 @media (min-width:700px) and (max-width:900px){
   .top{flex-wrap:wrap;row-gap:0;padding-bottom:0}
@@ -540,6 +560,7 @@ const ICONS = {
   left:'<path d="m15 18-6-6 6-6"/>', down:'<path d="m6 9 6 6 6-6"/>', right:'<path d="m9 18 6-6-6-6"/>',
   copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  back:'<path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="m18 9-6 6"/><path d="m12 9 6 6"/>',
   undo:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
   check:'<path d="M20 6 9 17l-5-5"/>',
   download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
@@ -744,6 +765,26 @@ function changeHTML(total) {
   if (t >= total) return `找零<b class="money">${money(t - total)}</b>`;
   return `<span class="short">還差<b class="money">${money(total - t)}</b></span>`;
 }
+// 收現數字鍵盤（不用 iPad 內建鍵盤）
+function padHTML() {
+  const total = cartTotal();
+  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', 'back'];
+  const quick = [...new Set([total, 100, 500, 1000].filter(v => v >= total))].slice(0, 4);
+  return `<div class="pad">
+    <div class="pad-sum"><span>應收</span><b class="money">${money(total)}</b></div>
+    <div class="pad-disp"><span>收到</span><b class="money" id="padVal"></b></div>
+    <div class="pad-chg" id="padChg"></div>
+    <div class="pad-quick">${quick.map(v => `<button data-act="padSet" data-v="${v}">${v === total ? '剛好' : money(v)}</button>`).join('')}</div>
+    <div class="pad-keys">${keys.map(k => `<button data-act="padKey" data-k="${k}" ${k === 'back' ? 'aria-label="刪掉一位"' : ''}>${k === 'back' ? ic('back', 24, 1.75) : k}</button>`).join('')}</div>
+    <div class="mfoot"><button class="btn ghost" data-act="padClear">清除</button><button class="btn" data-act="padOk">確定</button></div>
+  </div>`;
+}
+function padPaint() {
+  const total = cartTotal(), v = +ui.padVal || 0, el = $('#padVal'), c = $('#padChg');
+  if (!el) return;
+  el.textContent = ui.padVal ? money(v) : '$0'; el.classList.toggle('empty', !ui.padVal);
+  c.innerHTML = !ui.padVal ? '' : v >= total ? `找零 <b class="money">${money(v - total)}</b>` : `<span class="short">還差 <b class="money">${money(total - v)}</b></span>`;
+}
 function tenderOpts(total) {
   const o = [total, Math.ceil(total / 100) * 100, 500, 1000].filter(v => v >= total);
   return [...new Set(o)].slice(0, 4);
@@ -775,7 +816,7 @@ function ticketHTML() {
       <div class="payrow">收現
         <div class="tend">${opts.map(v => `<button class="${ui.tendered === v ? 'on' : ''}" data-act="tender" data-v="${v}">${v === total ? '剛好' : money(v)}</button>`).join('')}</div></div>
       <div class="payrow">
-        <label class="money-in tin ${custom ? 'on' : ''}"><span>$</span><input data-tender value="${custom}" inputmode="numeric" maxlength="5" enterkeyhint="done" placeholder="輸入收到的金額" size="1" aria-label="收到的現金"></label>
+        <button class="tin padbtn ${custom ? 'on' : ''}" data-act="padOpen" aria-label="輸入收到的現金">${custom ? `<b class="money">${money(custom)}</b>` : '<span>輸入收到的金額</span>'}</button>
         <span class="change" id="chg">${changeHTML(total)}</span></div></div>`;
   }
   const ready = ui.cart.length && ui.dine;
@@ -1174,6 +1215,16 @@ const ACT = {
   pay: d => { ui.pay = d.pay; if (d.pay === 'nf' && ui.people < 1) ui.people = 1; render(); },
   ppl: d => { ui.people = Math.max(1, ui.people + +d.d); render(); },
   tender: d => { ui.tendered = +d.v; render(); },
+  padOpen: () => { ui.padVal = ui.tendered ? String(ui.tendered) : ''; openModal(padHTML()); padPaint(); },
+  padKey: d => {
+    let v = ui.padVal || '';
+    if (d.k === 'back') v = v.slice(0, -1);
+    else { v = (v + d.k).replace(/^0+/, ''); if (+v > TENDER_MAX) { toast('收現金額最多 ' + money(TENDER_MAX)); return; } }
+    ui.padVal = v; padPaint();
+  },
+  padSet: d => { ui.padVal = String(d.v); padPaint(); },
+  padClear: () => { ui.padVal = ''; padPaint(); },
+  padOk: () => { ui.tendered = +ui.padVal || 0; closeModal(); render(); },
   openSheet: () => { ui.sheet = true; render(); },
   closeSheet: () => { ui.sheet = false; render(); },
   cancelEdit: () => { ui.editing = null; ui.cart = []; ui.pay = 'cash'; ui.dine = null; ui.tag = ''; ui.people = 1; ui.tab = 'orders'; render(); },
