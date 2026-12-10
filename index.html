@@ -1522,7 +1522,8 @@ function escText(rows, opt = {}) {
   if (opt.drawer) o.push(0x1b, 0x70, 0, 25, 250);
   let cur = 0, dots = 0;                     // 目前字的大小、已經印了多長（點）
   const size = n => { cur = n; o.push(0x1d, 0x21, n, 0x1c, 0x21, (n & 0x10 ? 4 : 0) | (n & 0x01 ? 8 : 0)); };
-  const bold = on => o.push(0x1b, 0x45, on ? 1 : 0);
+  // 不用粗體：這台印表機加粗後字會糊在一起，重點只靠字的大小區分
+  const bold = () => o.push(0x1b, 0x45, 0);
   const align = n => o.push(0x1b, 0x61, n);
   const feed = n => { while (n > 0) { const k = Math.min(255, n); o.push(0x1b, 0x4a, k); dots += k; n -= k; } };
   const cols = () => (cur & 0x10 ? COLS / 2 : COLS);
