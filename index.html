@@ -1175,7 +1175,7 @@ const ACT = {
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   },
   importData: () => $('#importFile').click(),
-  pvBt: async () => { const cv = ui.pvCanvas; try { await btConnect(); paintChip(); await sendCanvas(cv); } catch (e) { btErr(e); if (ui.done && !$('.pv')) showPreview(cv); } },
+  pvBt: async () => { const cv = ui.pvCanvas; try { await btConnect(); paintChip(); await sendCanvas(cv, undefined, ui.pvRows); } catch (e) { btErr(e); if (ui.done && !$('.pv')) showPreview(cv); } },
   pvSys: () => { sysPrint(ui.pvCanvas); markPrinted(); },
   nextOrder: () => { ui.done = null; ui.modalLock = false; closeModal(); },
   donePrint: async () => {
@@ -1401,6 +1401,83 @@ function escpos(cv, opt = {}) {
   return out;
 }
 
+/* ---- 文字模式：用印表機內建中文字型（GBK），資料量只有圖片的幾十分之一，印得快 ---- */
+let GBK = null;
+function gbkMap() {
+  if (GBK) return GBK;
+  GBK = new Map();
+  let dec; try { dec = new TextDecoder('gbk'); } catch (e) { return GBK; }
+  for (let a = 0x81; a <= 0xfe; a++) {
+    const buf = [];
+    for (let b = 0x40; b <= 0xfe; b++) if (b !== 0x7f) buf.push(a, b, 0x20);
+    const segs = dec.decode(new Uint8Array(buf)).split(' ');
+    let k = 0;
+    for (let b = 0x40; b <= 0xfe; b++) {
+      if (b === 0x7f) continue;
+      const s = segs[k++];
+      if (s && s.length === 1 && s !== '�' && !GBK.has(s)) GBK.set(s, [a, b]);
+    }
+  }
+  return GBK;
+}
+const TXT_SUB = { '・': '·', '‧': '·', '＄': '$', '—': '-', '–': '-', '’': "'", '‘': "'", '“': '"', '”': '"' };
+function gbkBytes(s) {
+  const m = gbkMap(), out = [];
+  for (let ch of String(s)) {
+    if (TXT_SUB[ch]) ch = TXT_SUB[ch];
+    const c = ch.codePointAt(0);
+    if (c === 10) { out.push(10); continue; }
+    if (c >= 0x20 && c < 0x7f) { out.push(c); continue; }
+    const g = m.get(ch);
+    if (g) { out.push(g[0], g[1]); continue; }
+    const base = ch.normalize('NFD').replace(/[̀-ͯ]/g, '');
+    if (base.length === 1 && base.charCodeAt(0) < 0x7f && base.charCodeAt(0) >= 0x20) out.push(base.charCodeAt(0)); else out.push(0x3f);
+  }
+  return out;
+}
+const tw = s => gbkBytes(s).length;  // 印出來佔幾格：英數 1 格、中文 2 格
+function twrap(s, cols) {
+  const out = []; let cur = '', w = 0;
+  for (const ch of String(s)) { const cw = tw(ch); if (w + cw > cols && cur) { out.push(cur); cur = ch; w = cw; } else { cur += ch; w += cw; } }
+  if (cur) out.push(cur); return out.length ? out : [''];
+}
+function escText(rows, opt = {}) {
+  const COLS = 32, o = [0x1b, 0x40, 0x1c, 0x26];
+  if (opt.drawer) o.push(0x1b, 0x70, 0, 25, 250);
+  const size = n => o.push(0x1d, 0x21, n, 0x1c, 0x21, (n & 0x10 ? 4 : 0) | (n & 0x01 ? 8 : 0));
+  const bold = on => o.push(0x1b, 0x45, on ? 1 : 0);
+  const align = n => o.push(0x1b, 0x61, n);
+  const line = s => { o.push(...gbkBytes(s), 10); };
+  const lr = (l, r, cols) => {
+    const rw = tw(r || ''), ls = twrap(l, Math.max(4, cols - rw - 1));
+    ls.forEach((ln, k) => line(k === 0 && r ? ln + ' '.repeat(Math.max(1, cols - tw(ln) - rw)) + r : ln));
+  };
+  for (const r of rows) {
+    align(0); size(0); bold(false);
+    if (r.t === 'title') { align(1); size(0x11); bold(true); line(r.s); o.push(0x1b, 0x4a, 8); }
+    else if (r.t === 'center' || r.t === 'text') {
+      const big = (r.z || 22) >= 30; align(r.t === 'center' ? 1 : 0); if (big) size(0x11); bold(r.b || big);
+      twrap(r.s, big ? COLS / 2 : COLS).forEach(line);
+    }
+    else if (r.t === 'lr' || r.t === 'big') {
+      if (r.t === 'big') size(0x01); bold(r.t === 'big' || r.b);
+      lr(r.l, r.r, COLS);
+      if (r.sub) { size(0); bold(false); line('  ' + r.sub); }
+    }
+    else if (r.t === 'item') {
+      const q = Math.max(1, r.q || 1), label = r.l + (q > 1 ? ' ×' + q : ''), boxes = '□'.repeat(q), rw = tw(r.r || '');
+      if (tw(label) + 1 + tw(boxes) + 1 + rw <= COLS) { const left = label + ' ' + boxes; line(left + ' '.repeat(COLS - tw(left) - rw) + r.r); }
+      else { lr(label, r.r, COLS); twrap(boxes, COLS - 2).forEach(b => line('  ' + b)); }
+      o.push(0x1b, 0x4a, 6);
+    }
+    else if (r.t === 'hr') line('-'.repeat(COLS));
+    else if (r.t === 'gap') o.push(0x1b, 0x4a, Math.min(255, Math.round((r.h || 14) * 1.5)));
+  }
+  align(0); size(0); bold(false);
+  o.push(0x1b, 0x64, 4);
+  return new Uint8Array(o);
+}
+
 /* ---- 藍牙（Web Bluetooth，Xprinter 58mm） ---- */
 const BT = { device: null, ch: null, name: '', chunk: 120 };
 const SVCS = ['000018f0-0000-1000-8000-00805f9b34fb', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2', '49535343-fe7d-4ae5-8fa9-9fafd205e455',
@@ -1452,9 +1529,13 @@ function btErr(e) {
   else if (m === 'NOCHAR') toast('這台裝置不是可以列印的印表機');
   else toast('連線失敗，請確認印表機有開機、靠近一點再試');
 }
-async function sendCanvas(cv, opt) {
+async function sendCanvas(cv, opt, rows) {
   toast('列印中…');
-  try { await btSend(escpos(cv, opt)); toast('已送出列印'); markPrinted(); return true; }
+  const t0 = Date.now();
+  try {
+    await btSend(rows && !db.settings.imgPrint ? escText(rows, opt) : escpos(cv, opt));
+    const sec = (Date.now() - t0) / 1000;
+    toast(sec >= 4 ? `已送出列印（傳了 ${Math.round(sec)} 秒）` : '已送出列印'); markPrinted(); return true; }
   catch (e) { BT.ch = null; paintChip(); toast('列印失敗，改用預覽'); showPreview(cv); return false; }
 }
 function showPreview(cv) {
@@ -1475,7 +1556,8 @@ async function printSlip(rows, opt) {
   }
   try { await document.fonts.ready; } catch (e) {}
   const cv = drawSlip(rows);
-  if (BT.device) return sendCanvas(cv, opt);
+  ui.pvRows = rows;
+  if (BT.device) return sendCanvas(cv, opt, rows);
   showPreview(cv);
 }
 const dt = iso => { const d = new Date(iso); return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
@@ -1538,6 +1620,7 @@ function settingsModal() {
     <div class="sec-t">列印</div>
     ${sw('autoPrint', '結帳後自動列印明細', '要先連上印表機')}
     ${sw('drawer', '收現金時打開錢櫃', '錢櫃接在印表機上才需要')}
+    ${sw('imgPrint', '用圖片方式列印', '字比較漂亮但印得很慢；平常關著，印出亂碼才打開')}
     <label class="lbl">明細最下面的一句話</label><input class="txt" data-set="footer" value="${esc(db.settings.footer)}" size="1">
     <div class="sec-t">雲端資料</div>
     ${cloudSettingsHTML()}
