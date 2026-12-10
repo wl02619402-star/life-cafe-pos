@@ -1805,7 +1805,9 @@ function settingsModal() {
       : `<button class="btn" data-act="btConnect">連接藍牙印表機</button>`}</div>
       ${ok ? '' : `<p class="muted" style="font-size:13px;margin-top:6px">清單裡找不到印表機？<button class="linkbtn" data-act="btConnect" data-all="1">改成顯示全部裝置</button></p>`}
       ${!ok && last ? `<p class="muted" style="font-size:13px">上次用的是「${esc(last)}」，跳出清單時選它。</p>` : ''}`
-    : `<div class="note"><b>這個瀏覽器不能直接連藍牙印表機。</b><br>iPad／iPhone 要用「Bluefy」App 打開這個網址才能連印表機（Safari 和加到主畫面的網頁都不行）。<br>電腦或 Android：用 Chrome 打開。</div>`}
+    : `<div class="note"><b>這個瀏覽器不能直接連藍牙印表機。</b><br>${/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints < 2
+        ? 'Mac 的 Safari，還有用 Safari「加入 Dock」的 App，都不能連藍牙。<br>請改用 <b>Chrome</b> 打開這個網址；想放在 Dock，就在 Chrome 右上角「⋮」→「投放、儲存及分享」→「將網頁安裝為應用程式」。'
+        : 'iPad／iPhone 要用「Bluefy」App 打開這個網址才能連印表機（Safari 和加到主畫面的網頁都不行）。<br>電腦或 Android：用 Chrome 打開。'}</div>`}
     ${fsOK() ? `<div class="mfoot" style="margin-top:8px"><button class="btn ghost" data-act="fullscreen">${fsOn() ? '離開全螢幕' : '全螢幕（藏起瀏覽器的網址列）'}</button></div>` : ''}
     <div class="sec-t">列印</div>
     ${sw('autoPrint', '結帳後自動列印明細', '要先連上印表機')}
