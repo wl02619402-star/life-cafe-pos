@@ -156,7 +156,8 @@ main{flex:1;min-height:0;overflow:auto}
 .seg2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .dine-row{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px}
 .tagin{display:flex;align-items:center;gap:4px;height:48px;padding:0 12px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);cursor:text}
-.tagin input{flex:1;width:100%;border:0;outline:none;background:none;padding:0;font-size:20px;font-weight:600;text-align:center}
+.tagin b{flex:1;font-size:20px;font-weight:600;text-align:center}
+.tagin b.none{color:var(--mute);font-weight:400}
 .tagin input::placeholder{color:var(--mute);font-weight:400}
 .tagin span{font-size:14px;color:var(--mute)}
 .tagin:focus-within,.tagin.on{box-shadow:inset 0 0 0 1.5px var(--esp)}
@@ -471,6 +472,7 @@ main{flex:1;min-height:0;overflow:auto}
 .pad-quick button{flex:1;height:48px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
 .pad-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pad-keys button{height:64px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line2);font-size:26px;font-weight:500;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.pad-keys button.sm{font-size:17px;color:var(--ink2)}
 .pad-keys button:active,.pad-quick button:active{background:var(--raised);transform:scale(.97)}
 /* ---------- 直式 iPad（iPad mini 768、一般 iPad 810–834）：標題列分兩行、字放大、右邊訂單窄一點 ---------- */
 @media (min-width:700px) and (max-width:900px){
@@ -779,6 +781,16 @@ function padHTML() {
     <div class="mfoot"><button class="btn ghost" data-act="padClear">清除</button><button class="btn" data-act="padOk">確定</button></div>
   </div>`;
 }
+// 號碼牌數字鍵盤（最多 4 位）
+function tagPadHTML() {
+  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clr', '0', 'back'];
+  return `<div class="pad">
+    <div class="pad-disp"><span>號碼牌</span><b class="money" id="tagVal"></b></div>
+    <div class="pad-keys">${keys.map(k => `<button data-act="tagKey" data-k="${k}" ${k === 'back' ? 'aria-label="刪掉一位"' : ''} ${k === 'clr' ? 'class="sm"' : ''}>${k === 'back' ? ic('back', 24, 1.75) : k === 'clr' ? '清除' : k}</button>`).join('')}</div>
+    <div class="mfoot"><button class="btn ghost" data-act="tagNone">不用號碼牌</button><button class="btn" data-act="tagOk">確定</button></div>
+  </div>`;
+}
+function tagPaint() { const el = $('#tagVal'); if (!el) return; el.textContent = ui.tagVal ? ui.tagVal + ' 號' : '—'; el.classList.toggle('empty', !ui.tagVal); }
 function padPaint() {
   const total = cartTotal(), v = +ui.padVal || 0, el = $('#padVal'), c = $('#padChg');
   if (!el) return;
@@ -836,8 +848,8 @@ function ticketHTML() {
       <div class="dine-row">
         <div class="fld"><div class="fld-l">內用還是外帶${ui.cart.length && !ui.dine ? '<span class="need">必選</span>' : ''}</div>
           <div class="seg2">${Object.entries(DINE).map(([k, t]) => `<button class="${ui.dine === k ? 'on' : ''}" data-act="dine" data-v="${k}">${t}</button>`).join('')}</div></div>
-        <div class="fld"><label class="fld-l" for="tagIn">號碼牌</label>
-          <label class="tagin ${ui.tag ? 'on' : ''}"><input id="tagIn" data-tag value="${esc(ui.tag)}" inputmode="numeric" maxlength="4" enterkeyhint="done" placeholder="—" size="1" autocomplete="off"><span>號</span></label></div>
+        <div class="fld"><span class="fld-l">號碼牌</span>
+          <button class="tagin ${ui.tag ? 'on' : ''}" data-act="tagOpen" aria-label="輸入號碼牌"><b class="${ui.tag ? '' : 'none'}">${ui.tag ? esc(ui.tag) : '—'}</b><span>號</span></button></div>
       </div>
       <div class="fld"><div class="fld-l">付款方式</div>
         <div class="pay3">${Object.entries(PAY).map(([k, p]) => `<button class="payb ${k} ${ui.pay === k ? 'on' : ''}" data-act="pay" data-pay="${k}"><i></i>${p.label}</button>`).join('')}</div></div>
@@ -1215,6 +1227,14 @@ const ACT = {
   pay: d => { ui.pay = d.pay; if (d.pay === 'nf' && ui.people < 1) ui.people = 1; render(); },
   ppl: d => { ui.people = Math.max(1, ui.people + +d.d); render(); },
   tender: d => { ui.tendered = +d.v; render(); },
+  tagOpen: () => { ui.tagVal = ui.tag || ''; openModal(tagPadHTML()); tagPaint(); },
+  tagKey: d => {
+    let v = ui.tagVal || '';
+    if (d.k === 'back') v = v.slice(0, -1); else if (d.k === 'clr') v = ''; else if (v.length < 4) v += d.k; else return toast('號碼牌最多 4 位');
+    ui.tagVal = v; tagPaint();
+  },
+  tagNone: () => { ui.tag = ''; closeModal(); render(); },
+  tagOk: () => { ui.tag = ui.tagVal || ''; closeModal(); render(); },
   padOpen: () => { ui.padVal = ui.tendered ? String(ui.tendered) : ''; openModal(padHTML()); padPaint(); },
   padKey: d => {
     let v = ui.padVal || '';
