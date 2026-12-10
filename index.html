@@ -642,11 +642,16 @@ function groupList() {
   return base;
 }
 const cartQty = id => ui.cart.filter(l => l.itemId === id).reduce((s, l) => s + l.qty, 0);
-// 組合品項：賣一份就扣裡面每一樣各 1 個（蟹蘿雙拼＝蟹殼黃＋蘿蔔絲酥餅）
+// 庫存以「個」計算：一份蟹殼黃、一份蘿蔔絲酥餅各是 2 個
+const PER = { item07: 2, item08: 2 };
+const perOf = i => PER[i.id] || 1;
+// 組合品項：賣一份就扣裡面每一樣各 1 個（蟹蘿雙拼＝蟹殼黃 1 個＋蘿蔔絲酥餅 1 個）
 const COMBO = { item32: ['item07', 'item08'] };
 const comboOf = i => (COMBO[i.id] || []).map(itemById).filter(Boolean);
 const tracked = i => i.track || comboOf(i).some(p => p.track);
-const useQty = (lines, id) => lines.reduce((s, l) => s + (l.itemId === id || (COMBO[l.itemId] || []).includes(id) ? l.qty : 0), 0);
+// 這些品項會用掉幾「個」id 的庫存
+const useQty = (lines, id) => lines.reduce((s, l) => s + (l.itemId === id ? l.qty * (PER[id] || 1) : (COMBO[l.itemId] || []).includes(id) ? l.qty : 0), 0);
+const lowStock = i => i.stock <= 3 * perOf(i);
 const cartTotal = () => ui.cart.reduce((s, l) => s + l.price * l.qty, 0);
 const cartCount = () => ui.cart.reduce((s, l) => s + l.qty, 0);
 function origQty(id) {
@@ -654,7 +659,9 @@ function origQty(id) {
   const o = db.orders.find(o => o.id === ui.editing);
   return o ? useQty(o.lines, id) : 0;
 }
-const avail = i => { const ps = comboOf(i); if (ps.length) return Math.min(...ps.map(avail)); return i.track ? i.stock + origQty(i.id) - useQty(ui.cart, i.id) : Infinity; };
+// left＝還剩幾個；avail＝還能賣幾份
+const left = i => i.track ? i.stock + origQty(i.id) - useQty(ui.cart, i.id) : Infinity;
+const avail = i => { const ps = comboOf(i); if (ps.length) return Math.min(...ps.map(left)); return Math.floor(left(i) / perOf(i)); };
 function heatOnly(i) {
   if (i.group === '飲品') return '';
   const p = [];
@@ -735,7 +742,7 @@ function tile(i) {
   const q = cartQty(i.id), av = avail(i), tr = tracked(i), out = tr && av <= 0, low = tr && av > 0 && av <= 3;
   return `<button class="tile ${q ? 'has' : ''} ${out ? 'out' : ''}" data-act="add" data-id="${i.id}" ${out ? 'aria-disabled="true"' : ''}>
     <span class="t-name">${esc(i.name)}</span>
-    <span class="t-foot"><span class="t-price money">${i.price ? money(i.price) : '<small>未定價</small>'}</span>${tr ? `<span class="t-stock ${low ? 'low' : ''}">${out ? '' : '剩 ' + av}</span>` : ''}</span>
+    <span class="t-foot"><span class="t-price money">${i.price ? money(i.price) : '<small>未定價</small>'}</span>${tr ? `<span class="t-stock ${low ? 'low' : ''}">${out ? '' : perOf(i) > 1 ? '剩 ' + left(i) + ' 個' : '剩 ' + av}</span>` : ''}</span>
     ${q ? `<span class="t-qty">${q}</span>` : ''}${out ? '<span class="stamp">售完</span>' : ''}
   </button>`;
 }
@@ -891,27 +898,27 @@ function viewOrders() {
 /* ----- 庫存 ----- */
 function viewInv() {
   const sold = soldMap(today());
-  const lows = db.items.filter(i => i.active && i.track && i.stock <= 3);
+  const lows = db.items.filter(i => i.active && i.track && lowStock(i));
   if (!ui.fold) { try { ui.fold = new Set(JSON.parse(localStorage.getItem('lifecafe-inv-fold') || '[]')); } catch (e) { ui.fold = new Set(); } }
   const gs = groupList().filter(g => db.items.some(i => i.group === g)), allShut = gs.length && gs.every(g => ui.fold.has(g));
   const secs = gs.map(g => {
     const its = db.items.filter(i => i.group === g), shut = ui.fold.has(g);
-    const lowN = its.filter(i => i.active && i.track && i.stock <= 3).length, offN = its.filter(i => !i.active).length;
+    const lowN = its.filter(i => i.active && i.track && lowStock(i)).length, offN = its.filter(i => !i.active).length;
     const head = `<button class="fold-h ${shut ? 'shut' : ''}" data-act="invFold" data-g="${esc(g)}" aria-expanded="${!shut}">${ic('down', 18, 2)}<b>${esc(gLabel(g))}</b>
       <span class="fold-sum">${its.length} 項${offN ? `・下架 ${offN}` : ''}${lowN ? `・<em>${lowN} 項快賣完</em>` : ''}</span></button>`;
     if (shut) return head;
     return head + `<div class="inv-list">` + its.map(i => `
       <div class="inv ${i.active ? '' : 'off'}">
         <button class="inv-name" data-act="invEdit" data-id="${i.id}"><b>${esc(i.name)}${ic('pencil', 14)}</b>
-          <small>${money(i.price)}・今天賣出 ${(sold[i.id] || {}).qty || 0} 個</small></button>
-        ${i.track ? `<div class="step"><button data-act="stock" data-id="${i.id}" data-d="-1" aria-label="減少">${ic('minus', 18, 2)}</button><input class="num ${i.stock <= 3 ? 'low' : ''}" data-stock="${i.id}" value="${i.stock}" inputmode="numeric" size="1"><button data-act="stock" data-id="${i.id}" data-d="1" aria-label="增加">${ic('plus', 18, 2)}</button></div>`
+          <small>${money(i.price)}・今天賣出 ${(sold[i.id] || {}).qty || 0} ${perOf(i) > 1 ? '份' : '個'}${perOf(i) > 1 ? `・庫存算「個」，1 份＝${perOf(i)} 個` : ''}</small></button>
+        ${i.track ? `<div class="step"><button data-act="stock" data-id="${i.id}" data-d="-1" aria-label="減少">${ic('minus', 18, 2)}</button><input class="num ${lowStock(i) ? 'low' : ''}" data-stock="${i.id}" value="${i.stock}" inputmode="numeric" size="1"><button data-act="stock" data-id="${i.id}" data-d="1" aria-label="增加">${ic('plus', 18, 2)}</button></div>`
                   : `<span class="nostock">${comboOf(i).length ? '扣' + comboOf(i).map(p => esc(p.name)).join('＋') + '各 1 個' : '不計庫存'}</span>`}
         <label class="sw"><input type="checkbox" data-active="${i.id}" ${i.active ? 'checked' : ''}><span></span><em>${i.active ? '上架' : '下架'}</em></label>
       </div>`).join('') + '</div>';
   }).join('');
   return `<div class="page" style="max-width:760px">
     <div class="ph"><h1>庫存</h1><span class="sp"></span><button class="btn ghost" data-act="invFoldAll">${allShut ? '全部展開' : '全部收合'}</button><button class="btn" data-act="invNew">新增品項</button></div>
-    ${lows.length ? `<div class="alert">快賣完了：${lows.map(i => esc(i.name) + ' 剩 ' + i.stock).join('、')}</div>` : ''}
+    ${lows.length ? `<div class="alert">快賣完了：${lows.map(i => esc(i.name) + ' 剩 ' + i.stock + (perOf(i) > 1 ? ' 個' : '')).join('、')}</div>` : ''}
     <p class="muted" style="margin:0 0 4px;font-size:14px">結帳時會自動扣庫存，作廢訂單會加回來。進貨或盤點時直接改數字。</p>
     ${secs}
   </div>`;
@@ -1387,7 +1394,9 @@ $('#importFile').addEventListener('change', async e => {
 
 function stockApply(lines, sign) {
   lines.forEach(l => { const i = itemById(l.itemId); if (!i) return;
-    const ps = comboOf(i); (ps.length ? ps : [i]).forEach(p => { if (p.track) p.stock = Math.max(0, p.stock + sign * l.qty); }); });
+    const ps = comboOf(i);
+    if (ps.length) ps.forEach(p => { if (p.track) p.stock = Math.max(0, p.stock + sign * l.qty); });
+    else if (i.track) i.stock = Math.max(0, i.stock + sign * l.qty * perOf(i)); });
 }
 function nextNo(d) {
   const n = dayOrders(d).reduce((m, o) => Math.max(m, parseInt(o.no, 10) || 0), 0) + 1;
@@ -1414,7 +1423,7 @@ function checkout() {
   // 記下這單結完後每樣還剩幾個（分析頁用來算「幾點賣完」）。
   // 修改舊單時不能用現在的庫存（那是之後的數字），改用原本記的剩餘數，依數量差調整
   if (oldLines) lines.forEach(l => { const ol = oldLines.find(x => x.itemId === l.itemId); if (ol && typeof ol.left === 'number') l.left = Math.max(0, ol.left - (l.qty - ol.qty)); });
-  else lines.forEach(l => { const i = itemById(l.itemId); if (i && i.track) l.left = i.stock; });
+  else lines.forEach(l => { const i = itemById(l.itemId); if (i && i.track) l.left = Math.floor(i.stock / perOf(i)); });
   save();
   const wasEdit = !!ui.editing, tendered = ui.tendered, pay = ui.pay;
   ui.cart = []; ui.editing = null; ui.pay = 'cash'; ui.dine = null; ui.tag = ''; ui.people = 1; ui.tendered = 0; ui.sheet = false;
