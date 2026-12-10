@@ -35,7 +35,7 @@ input,textarea{font:inherit;color:inherit;min-width:0}
 svg{flex:none}
 .num,.money{font-variant-numeric:tabular-nums}
 .app{height:100dvh;display:flex;flex-direction:column}
-main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+main{flex:1;min-height:0;overflow:auto}
 
 /* ---------- top bar ---------- */
 .top{background:var(--esp);color:#F4EEE4;display:flex;align-items:center;gap:16px;
@@ -195,10 +195,12 @@ main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
   .menu{overflow:visible;padding:0 16px 120px}
   .menu-head{padding:12px 0}
   .grid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}
-  .ticket{position:fixed;left:0;right:0;bottom:0;height:92dvh;border:0;border-radius:16px 16px 0 0;z-index:60;
+  /* 手機：整張單從畫面上方一點點開始，整片一起捲動（品項多也都看得到） */
+  .ticket{position:fixed;left:0;right:0;bottom:0;top:calc(16px + env(safe-area-inset-top));height:auto;overflow-y:auto;overscroll-behavior:contain;border:0;border-radius:16px 16px 0 0;z-index:60;
     transform:translateY(104%);transition:transform .32s var(--ease);box-shadow:0 -8px 24px rgba(0,0,0,.12)}
   .ticket.open{transform:none}
-  .receipt{margin:12px 12px 0}
+  .receipt{margin:12px 12px 0;flex:none}
+  .tk-lines{flex:none;overflow:visible}
   .xbtn{display:grid}
   .sheet-bg{display:block;position:fixed;inset:0;background:rgba(20,14,10,.45);z-index:55;opacity:0;pointer-events:none;transition:opacity .25s var(--ease)}
   .sheet-bg.open{opacity:1;pointer-events:auto}
