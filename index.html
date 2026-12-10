@@ -149,7 +149,7 @@ main{flex:1;min-height:0;overflow:auto}
 .tk-total{display:flex;align-items:baseline;justify-content:space-between;padding:12px 16px 16px;border-top:1px dashed var(--line2)}
 .tk-total span{font-size:14px;color:var(--ink2)}
 .tk-total b{font-size:30px;font-weight:600;letter-spacing:-.01em;line-height:1.1;padding-bottom:2px;border-bottom:3px double var(--ink)}
-.tk-foot{padding:20px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.tk-foot{padding:20px 16px calc(32px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 .fld{display:flex;flex-direction:column;gap:8px}
 .fld-l{font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:8px}
 .fld-l .need{color:var(--red)}
@@ -204,7 +204,7 @@ main{flex:1;min-height:0;overflow:auto}
   .xbtn{display:grid}
   .sheet-bg{display:block;position:fixed;inset:0;background:rgba(20,14,10,.45);z-index:55;opacity:0;pointer-events:none;transition:opacity .25s var(--ease)}
   .sheet-bg.open{opacity:1;pointer-events:auto}
-  .cartbar{display:block;position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+  .cartbar{display:block;position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(24px + env(safe-area-inset-bottom));
     background:linear-gradient(rgba(244,240,232,0),var(--paper) 32%);z-index:50}
   .cartbar button{width:100%;height:56px;border-radius:12px;background:var(--esp);color:#fff;display:flex;align-items:center;gap:12px;padding:0 16px;
     font-size:16px;font-weight:500;box-shadow:0 8px 24px rgba(31,27,22,.18)}
@@ -1344,7 +1344,7 @@ function askConfirm(title, body, ok, danger) {
   });
 }
 let toastT;
-function toast(s, undo) {
+function toast(s, undo, ms) {
   const t = $('#toast'); clearTimeout(toastT);
   t.classList.toggle('act', !!undo);
   if (undo) {
@@ -1352,7 +1352,7 @@ function toast(s, undo) {
     t.querySelector('.undo').onclick = () => { t.classList.remove('show'); undo(); };
   } else t.textContent = s;
   t.classList.add('show');
-  toastT = setTimeout(() => t.classList.remove('show'), undo ? 4500 : 2200);
+  toastT = setTimeout(() => t.classList.remove('show'), ms || (undo ? 4500 : 2200));
 }
 async function copy(s) {
   try { await navigator.clipboard.writeText(s); toast('已複製，可以貼到 LINE 給財務'); }
@@ -1538,8 +1538,14 @@ function btFilters() {
   if (last && last !== '印表機') f.unshift({ name: last });
   return f;
 }
+// 藍牙有沒有打開（瀏覽器不支援查詢時回傳 null）
+async function btPowered() {
+  try { if (navigator.bluetooth && navigator.bluetooth.getAvailability) return await navigator.bluetooth.getAvailability(); } catch (e) {}
+  return null;
+}
 async function btConnect(all) {
   if (!navigator.bluetooth) throw new Error('NOBT');
+  if (await btPowered() === false) throw new Error('BTOFF');
   const device = await navigator.bluetooth.requestDevice(all ? { acceptAllDevices: true, optionalServices: SVCS } : { filters: btFilters(), optionalServices: SVCS });
   await btAttach(device);
 }
@@ -1577,10 +1583,15 @@ function btSend(bytes) {
   });
   const p = btQueue; btQueue = btQueue.catch(() => {}); return p;
 }
-function btErr(e) {
+const BTOFF_MSG = 'iPad 的藍牙沒有打開：從右上角往下滑打開控制中心，點藍牙圖示（變藍色）後再試一次';
+async function btErr(e) {
   const m = String(e && (e.message || e));
-  if (m === 'NOBT') openModal(settingsModal());
-  else if (/cancel/i.test(m) || (e && e.name === 'NotFoundError')) toast('沒有選擇印表機。清單裡找不到的話，到設定點「改成顯示全部裝置」');
+  if (m === 'NOBT') return openModal(settingsModal());
+  if (m === 'BTOFF' || /adapter|powered off|turned off|unavailable|not available|bluetooth is off/i.test(m)) return toast(BTOFF_MSG, null, 6000);
+  if (/cancel/i.test(m) || (e && e.name === 'NotFoundError')) {
+    if (await btPowered() === false) return toast(BTOFF_MSG, null, 6000);
+    toast('沒有選擇印表機。清單裡找不到的話：確認 iPad 藍牙有開、印表機有開機，或到設定點「改成顯示全部裝置」', null, 5000);
+  }
   else if (m === 'NOCHAR') toast('這台裝置不是可以列印的印表機');
   else toast('連線失敗，請確認印表機有開機、靠近一點再試');
 }
