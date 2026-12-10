@@ -1191,6 +1191,14 @@ const ACT = {
   copyWeek: () => { const t = weekText(ui.clDate); if (t) copy(t); },
   copyMonth: () => copy(monthText(ui.month)),
   settings: () => openModal(settingsModal()),
+  fullscreen: async () => {
+    const el = document.documentElement;
+    try {
+      if (fsOn()) await (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen());
+      else await (el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen());
+      closeModal();
+    } catch (e) { toast('這個瀏覽器不能切換全螢幕'); }
+  },
   btConnect: async d => { try { await btConnect(d && d.all === '1'); openModal(settingsModal()); toast('已連上 ' + (BT.name || '印表機')); } catch (e) { btErr(e); } },
   btOff: () => { try { BT.device && BT.device.gatt.disconnect(); } catch (e) {} BT.ch = null; BT.device = null; paintChip(); openModal(settingsModal()); },
   btTest: () => printSlip([{ t: 'title', s: 'LIFE CAFÉ' }, { t: 'center', s: '印表機測試' }, { t: 'hr' }, { t: 'item', l: '蟹殼黃', q: 2, r: '$120' }, { t: 'item', l: '小青蔥&鹹豬肉', q: 1, r: '$80' }, { t: 'hr' }, { t: 'big', l: '合計', r: '$200' }, { t: 'center', s: '中文、數字、符號都印得出來就成功了' }]),
@@ -1644,6 +1652,9 @@ function printMonth() {
   printSlip(out);
 }
 
+// 全螢幕：瀏覽器支援才顯示按鈕（Bluefy 是否支援要實機看）
+const fsOK = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 function settingsModal() {
   const bt = !!navigator.bluetooth, ok = !!BT.ch, last = (() => { try { return localStorage.getItem('lifecafe-printer'); } catch (e) { return ''; } })();
   const sw = (k, t, s) => `<div class="setrow"><div>${t}<small>${s}</small></div><label class="sw"><input type="checkbox" ${db.settings[k] ? 'checked' : ''} data-act="setToggle" data-k="${k}"><span></span></label></div>`;
@@ -1654,6 +1665,7 @@ function settingsModal() {
       ${ok ? '' : `<p class="muted" style="font-size:13px;margin-top:6px">清單裡找不到印表機？<button class="linkbtn" data-act="btConnect" data-all="1">改成顯示全部裝置</button></p>`}
       ${!ok && last ? `<p class="muted" style="font-size:13px">上次用的是「${esc(last)}」，跳出清單時選它。</p>` : ''}`
     : `<div class="note"><b>這個瀏覽器不能直接連藍牙印表機。</b><br>iPad／iPhone 要用「Bluefy」App 打開這個網址才能連印表機（Safari 和加到主畫面的網頁都不行）。<br>電腦或 Android：用 Chrome 打開。</div>`}
+    ${fsOK() ? `<div class="mfoot" style="margin-top:8px"><button class="btn ghost" data-act="fullscreen">${fsOn() ? '離開全螢幕' : '全螢幕（藏起瀏覽器的網址列）'}</button></div>` : ''}
     <div class="sec-t">列印</div>
     ${sw('autoPrint', '結帳後自動列印明細', '要先連上印表機')}
     ${sw('drawer', '收現金時打開錢櫃', '錢櫃接在印表機上才需要')}
