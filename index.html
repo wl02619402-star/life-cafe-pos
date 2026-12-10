@@ -1478,39 +1478,48 @@ function twrap(s, cols) {
   for (const ch of String(s)) { const cw = tw(ch); if (w + cw > cols && cur) { out.push(cur); cur = ch; w = cw; } else { cur += ch; w += cw; } }
   if (cur) out.push(cur); return out.length ? out : [''];
 }
+// 字放大版：內文都用「兩倍高」，品項、號碼牌、合計用「兩倍寬高」；品項少也印到固定長度（不用省紙）
 function escText(rows, opt = {}) {
   const COLS = 32, o = [0x1b, 0x40, 0x1c, 0x26];
   if (opt.drawer) o.push(0x1b, 0x70, 0, 25, 250);
-  const size = n => o.push(0x1d, 0x21, n, 0x1c, 0x21, (n & 0x10 ? 4 : 0) | (n & 0x01 ? 8 : 0));
+  let cur = 0, dots = 0;                     // 目前字的大小、已經印了多長（點）
+  const size = n => { cur = n; o.push(0x1d, 0x21, n, 0x1c, 0x21, (n & 0x10 ? 4 : 0) | (n & 0x01 ? 8 : 0)); };
   const bold = on => o.push(0x1b, 0x45, on ? 1 : 0);
   const align = n => o.push(0x1b, 0x61, n);
-  const line = s => { o.push(...gbkBytes(s), 10); };
-  const lr = (l, r, cols) => {
-    const rw = tw(r || ''), ls = twrap(l, Math.max(4, cols - rw - 1));
-    ls.forEach((ln, k) => line(k === 0 && r ? ln + ' '.repeat(Math.max(1, cols - tw(ln) - rw)) + r : ln));
+  const feed = n => { while (n > 0) { const k = Math.min(255, n); o.push(0x1b, 0x4a, k); dots += k; n -= k; } };
+  const cols = () => (cur & 0x10 ? COLS / 2 : COLS);
+  const line = s => { o.push(...gbkBytes(s), 10); dots += cur & 0x01 ? 54 : 30; };
+  const lr = (l, r) => {
+    const c = cols(), rw = tw(r || ''), ls = twrap(l, Math.max(4, c - rw - 1));
+    ls.forEach((ln, k) => line(k === 0 && r ? ln + ' '.repeat(Math.max(1, c - tw(ln) - rw)) + r : ln));
   };
+  const BIG = 0x11, TALL = 0x01, SMALL = 0x00;
   for (const r of rows) {
-    align(0); size(0); bold(false);
-    if (r.t === 'title') { align(1); size(0x11); bold(true); line(r.s); o.push(0x1b, 0x4a, 8); }
+    align(0); size(TALL); bold(false);
+    if (r.t === 'title') { align(1); size(BIG); bold(true); line(r.s); feed(10); }
     else if (r.t === 'center' || r.t === 'text') {
-      const big = (r.z || 22) >= 30; align(r.t === 'center' ? 1 : 0); if (big) size(0x11); bold(r.b || big);
-      twrap(r.s, big ? COLS / 2 : COLS).forEach(line);
+      const z = r.z || 22, sz = z >= 30 ? BIG : z < 20 ? SMALL : TALL;
+      align(r.t === 'center' ? 1 : 0); size(sz); bold(r.b || sz === BIG);
+      twrap(r.s, cols()).forEach(line);
     }
     else if (r.t === 'lr' || r.t === 'big') {
-      if (r.t === 'big') size(0x01); bold(r.t === 'big' || r.b);
-      lr(r.l, r.r, COLS);
-      if (r.sub) { size(0); bold(false); line('  ' + r.sub); }
+      if (r.t === 'big') size(BIG); bold(r.t === 'big' || r.b);
+      lr(r.l, r.r);
+      if (r.sub) { size(SMALL); bold(false); line('  ' + r.sub); }
     }
     else if (r.t === 'item') {
-      const q = Math.max(1, r.q || 1), label = r.l + (q > 1 ? ' ×' + q : ''), boxes = '□'.repeat(q), rw = tw(r.r || '');
-      if (tw(label) + 1 + tw(boxes) + 1 + rw <= COLS) { const left = label + ' ' + boxes; line(left + ' '.repeat(COLS - tw(left) - rw) + r.r); }
-      else { lr(label, r.r, COLS); twrap(boxes, COLS - 2).forEach(b => line('  ' + b)); }
-      o.push(0x1b, 0x4a, 6);
+      // 品項用最大字：「品名 ×數量 □□ 金額」，放不下就格子換到下一行
+      size(BIG); bold(true);
+      const q = Math.max(1, r.q || 1), label = r.l + (q > 1 ? ' ×' + q : ''), boxes = '□'.repeat(q), rw = tw(r.r || ''), c = cols();
+      if (tw(label) + 1 + tw(boxes) + 1 + rw <= c) { const left = label + ' ' + boxes; line(left + ' '.repeat(c - tw(left) - rw) + r.r); }
+      else { lr(label, r.r); bold(false); twrap(boxes, c - 1).forEach(b => line(' ' + b)); }
+      feed(8);
     }
-    else if (r.t === 'hr') line('-'.repeat(COLS));
-    else if (r.t === 'gap') o.push(0x1b, 0x4a, Math.min(255, Math.round((r.h || 14) * 1.5)));
+    else if (r.t === 'hr') { size(SMALL); line('-'.repeat(COLS)); }
+    else if (r.t === 'gap') feed(Math.round((r.h || 14) * 1.5));
   }
-  align(0); size(0); bold(false);
+  align(0); size(SMALL); bold(false);
+  feed(Math.max(0, 600 - dots));            // 至少約 7.5 公分長
   o.push(0x1b, 0x64, 4);
   return new Uint8Array(o);
 }
