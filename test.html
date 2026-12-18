@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>收銀計算測試</title>
+<style>
+body{font:16px/1.6 -apple-system,"PingFang TC",sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#2b2118}
+h1{font-size:20px} li{margin:4px 0} .ok{color:#2f7a3b} .bad{color:#b3261e;font-weight:600}
+#sum{font-size:18px;font-weight:600;padding:10px 14px;border-radius:8px;background:#f3ede4}
+iframe{display:none}
+</style>
+</head>
+<body>
+<h1>收銀計算測試（扣庫存、結帳表差額）</h1>
+<p>打開這頁就會自動跑。用測試模式（?test），只在記憶體裡放假資料，不存檔、不連雲端。</p>
+<div id="sum">測試中…</div>
+<ul id="out"></ul>
+<iframe id="pos" src="index.html?test"></iframe>
+<script>
+// 這段會在收銀頁裡面執行，直接呼叫收銀頁自己的函式
+function suite() {
+  const res = [];
+  const eq = (name, got, want) => res.push({ name, ok: JSON.stringify(got) === JSON.stringify(want), got, want });
+  if (!TEST || sb) return [{ name: '一定要在測試模式、沒有連雲端', ok: false, got: { TEST, cloud: !!sb }, want: { TEST: true, cloud: false } }];
+
+  const keep = { items: db.items, orders: db.orders, closings: db.closings, cl: ui.cl };
+  try {
+    const it = (id, price, stock, track) => ({ id, group: '固定', name: id, price, stock, track, active: true });
+    const fresh = () => { db.items = [it('item07', 90, 16, true), it('item08', 90, 16, true), it('item32', 90, 0, false), it('item01', 85, 0, false), it('item10', 70, 10, true)]; };
+    const stock = id => itemById(id).stock;
+
+    // 1. 蟹殼黃一份＝2 個
+    fresh(); stockApply([{ itemId: 'item07', qty: 2 }], -1);
+    eq('賣 2 份蟹殼黃，庫存 16 → 12 個', stock('item07'), 12);
+
+    // 2. 雙拼：一份扣蟹殼黃、蘿蔔絲酥餅各 1 個
+    fresh(); stockApply([{ itemId: 'item32', qty: 3 }], -1);
+    eq('賣 3 份蟹蘿雙拼，兩樣各扣 3 個', [stock('item07'), stock('item08')], [13, 13]);
+
+    // 3. 作廢要原樣加回
+    fresh(); const lines = [{ itemId: 'item07', qty: 1 }, { itemId: 'item32', qty: 2 }, { itemId: 'item10', qty: 4 }, { itemId: 'item01', qty: 5 }];
+    stockApply(lines, -1);
+    eq('一張混合訂單扣完的庫存', [stock('item07'), stock('item08'), stock('item10'), stock('item01')], [12, 14, 6, 0]);
+    stockApply(lines, +1);
+    eq('作廢後庫存全部回到原本', [stock('item07'), stock('item08'), stock('item10'), stock('item01')], [16, 16, 10, 0]);
+
+    // 4. 不會扣成負數
+    fresh(); stockApply([{ itemId: 'item08', qty: 10 }], -1);
+    eq('賣超過庫存，停在 0 不變負數', stock('item08'), 0);
+
+    // 5. 修改訂單時算「原本用掉幾個」
+    eq('2 份蟹殼黃＋3 份雙拼，共用掉 7 個蟹殼黃', useQty([{ itemId: 'item07', qty: 2 }, { itemId: 'item32', qty: 3 }], 'item07'), 7);
+
+    // 6. 每日統計：作廢的單不算
+    const D = '2026-12-13';
+    const o = (no, pay, total, extra) => Object.assign({ id: 't' + no, no, date: D, time: D + 'T02:00:00Z', pay, total, people: 0, dine: 'in', lines: [], voided: false }, extra);
+    db.orders = [o('001', 'cash', 85), o('002', 'cash', 90), o('003', 'pastor', 85), o('004', 'nf', 90, { people: 2 }), o('005', 'cash', 500, { voided: true }),
+                 Object.assign(o('006', 'cash', 60), { date: '2026-12-06' })];
+    db.closings = {};
+    const st = dayStats(D);
+    eq('當天統計（作廢 $500 不算、別天的不算）', [st.count, st.system, st.cash, st.pastor, st.nf, st.nfPeople], [4, 350, 175, 85, 90, 2]);
+
+    // 7. 結帳表差額＝(A+B+C) − 系統出單
+    loadCl(D); ui.cl.cash = '170';
+    eq('現金少收 $5：A+B+C 345、差異 −5', clCalc(), { abc: 345, diff: -5 });
+    ui.cl.cash = '$1,175';
+    eq('現金欄打了 $ 和逗號也算得對', clCalc(), { abc: 1350, diff: 1000 });
+
+    // 8. 月報：差異、要重存、合計
+    db.closings[D] = { date: D, cash: 170, pastor: 85, nfPeople: 2, nfAmount: 90, system: 350, savedAt: D + 'T06:00:00Z' };
+    let rows = monthRows('2026-12');
+    const r13 = rows.find(r => r.d === D);
+    eq('月報這天：差異 −5、不用重存', [r13.diff, r13.stale], [-5, false]);
+    eq('月報合計：沒結帳的那天差異不算進去', monthSum(rows).diff, -5);
+    db.orders.find(x => x.no === '001').total = 95;
+    rows = monthRows('2026-12');
+    eq('結帳後又改了訂單，這天標「要重存」', rows.find(r => r.d === D).stale, true);
+  } catch (e) {
+    res.push({ name: '測試跑到一半出錯', ok: false, got: String(e), want: '不出錯' });
+  } finally {
+    db.items = keep.items; db.orders = keep.orders; db.closings = keep.closings; ui.cl = keep.cl;
+  }
+  return res;
+}
+
+const show = res => {
+  const fail = res.filter(r => !r.ok).length;
+  const sum = document.getElementById('sum');
+  sum.textContent = fail ? `有 ${fail} 項不對（共 ${res.length} 項）` : `全部通過（${res.length} 項）`;
+  sum.className = fail ? 'bad' : 'ok';
+  document.getElementById('out').innerHTML = res.map(r => `<li class="${r.ok ? 'ok' : 'bad'}">${r.ok ? '✓' : '✗'} ${r.name}` +
+    (r.ok ? '' : `<br><small>算出 ${JSON.stringify(r.got)}，應該是 ${JSON.stringify(r.want)}</small>`) + '</li>').join('');
+  window.testResult = { pass: !fail, total: res.length, fail };
+};
+document.getElementById('pos').onload = function () {
+  try { show(this.contentWindow.eval('(' + suite + ')()')); }
+  catch (e) { show([{ name: '收銀頁載入失敗', ok: false, got: String(e), want: '正常載入' }]); }
+};
+</script>
+</body>
+</html>
