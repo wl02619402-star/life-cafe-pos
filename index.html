@@ -372,8 +372,7 @@ main{flex:1;min-height:0;overflow:auto}
 .done .ok{width:56px;height:56px;border-radius:50%;background:var(--esp);color:var(--crema);display:grid;place-items:center;margin:0 auto 12px}
 .done .no{font-size:14px;color:var(--ink2)}
 .done-msg{font-size:14px;color:var(--ink2);margin:16px 0 0}
-.done-msg.sent{color:var(--cash)} .done-msg.skipped{color:var(--mute)}
-.done .skip{margin-top:12px;height:44px;padding:0 12px;font-size:14px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.done-msg.sent{color:var(--cash)}
 .done-tag{font-size:16px;color:var(--ink2);margin-bottom:4px}.done-tag b{font-size:28px;font-weight:600;color:var(--ink);margin:0 2px}
 .done .no b{font-weight:600;color:var(--ink)}
 .done .amt{font-size:40px;font-weight:600;margin:4px 0}
@@ -1336,12 +1335,7 @@ const ACT = {
     await printOrder(db.orders.find(o => o.id === d.id));
     if (ui.done && ui.done.busy && $('.done')) { ui.done.busy = false; openModal(doneHTML()); }
   },
-  doneSkip: async () => {
-    const ok = await askConfirm('不印明細，直接接下一單？', '出餐的人會看不到這張單。只有印表機壞掉、沒紙或沒電時才這樣做。', '不印，接下一單', true);
-    if (!ui.done) return;
-    if (ok) { ui.done.printed = 'skip'; ACT.nextOrder(); toast('這張沒有印明細，請口頭告訴出餐的人'); }
-    else openModal(doneHTML());
-  },
+  doneSkip: () => { if (ui.done) ACT.nextOrder(); },
   pvClose: () => { if (ui.done) { ui.done.busy = false; openModal(doneHTML()); } else closeModal(); }
 };
 document.addEventListener('click', e => {
@@ -1430,7 +1424,7 @@ function checkout() {
   if (wasEdit) { ui.tab = 'orders'; ui.ordDate = o.date; }
   render();
   const chg = pay === 'cash' && tendered >= total ? tendered - total : null;
-  // 防呆：一定要先印明細（出餐的人要看），印完才會出現「下一單」
+  // 結完帳選「列印明細」或「不列印明細」；不印就直接接下一單
   ui.done = { id: o.id, wasEdit, chg, printed: false, busy: false }; ui.modalLock = true;
   openModal(doneHTML());
   if (!wasEdit && db.settings.autoPrint && BT.ch) printOrder(o, { drawer: db.settings.drawer && pay === 'cash' });
@@ -1445,11 +1439,10 @@ function doneHTML() {
     <div class="no"><b>#${o.no}</b> · ${DINE[o.dine]} · ${PAY[o.pay].label}${o.pay === 'nf' ? ' ' + o.people + ' 人' : ''}${d.wasEdit ? ' · 已修改' : ''}</div>
     <div class="amt money">${money(o.total)}</div>
     ${d.chg !== null ? `<div class="chg">找零<b class="money">${money(d.chg)}</b></div>` : ''}
-    ${d.printed ? `<p class="done-msg ${d.printed === 'skip' ? 'skipped' : 'sent'}">${d.printed === 'skip' ? '這張沒有印明細' : '明細已送出列印'}</p>
+    ${d.printed ? `<p class="done-msg sent">明細已送出列印</p>
       <div class="mfoot"><button class="btn ghost" data-act="donePrint">再印一張</button><button class="btn" data-act="nextOrder">${d.wasEdit ? '好' : '下一單'}</button></div>`
-    : `<p class="done-msg">${d.wasEdit ? '這張單改過了，' : ''}先印明細給出餐的人，印完才能接下一單</p>
-      <div class="mfoot"><button class="btn" data-act="donePrint" ${d.busy ? 'disabled' : ''}>${d.busy ? '列印中…' : '列印明細'}</button></div>
-      <button class="skip" data-act="doneSkip">印表機不能用？</button>`}</div>`;
+    : `${d.wasEdit ? '<p class="done-msg">這張單改過了，要重印明細嗎？</p>' : ''}
+      <div class="mfoot"><button class="btn ghost" data-act="doneSkip">不列印明細</button><button class="btn" data-act="donePrint" ${d.busy ? 'disabled' : ''}>${d.busy ? '列印中…' : '列印明細'}</button></div>`}</div>`;
 }
 function markPrinted() { if (ui.done && !ui.done.printed) { ui.done.printed = true; ui.done.busy = false; openModal(doneHTML()); } }
 function openModal(html) { $('#modal').innerHTML = html; $('#modalBg').classList.add('open'); saveDraft(); }
